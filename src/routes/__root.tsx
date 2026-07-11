@@ -84,6 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "thelordharvey — Links" },
+      { name: "twitter:description", content: "Follow thelordharvey on Instagram, Snapchat and TikTok." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/68cafc82-e5ec-48df-8edf-cef53d40de09/id-preview-a7d5aeaf--a0ce4986-d61f-436f-85f2-ab094dc3b81c.lovable.app-1783790140716.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/68cafc82-e5ec-48df-8edf-cef53d40de09/id-preview-a7d5aeaf--a0ce4986-d61f-436f-85f2-ab094dc3b81c.lovable.app-1783790140716.png" },
     ],
     links: [
       {
@@ -96,7 +100,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
   shellComponent: RootShell,
