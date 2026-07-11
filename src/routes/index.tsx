@@ -56,16 +56,7 @@ function Index() {
       />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col items-center px-6 py-14">
-        <div className="relative mb-6 w-full overflow-hidden rounded-3xl border border-white/10 shadow-2xl">
-          <img
-            src={headerAsset.url}
-            alt="thelordharvey"
-            className="h-56 w-full object-cover"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-        </div>
-
-        <div className="-mt-16 mb-4 h-24 w-24 rounded-full p-[2px]" style={{ background: "linear-gradient(135deg, oklch(0.7 0.22 265), oklch(0.65 0.25 320))" }}>
+        <div className="mt-6 mb-4 h-24 w-24 rounded-full p-[2px]" style={{ background: "linear-gradient(135deg, oklch(0.7 0.22 265), oklch(0.65 0.25 320))" }}>
           <div className="h-full w-full overflow-hidden rounded-full border-4 border-background">
             <img src={headerAsset.url} alt="" className="h-full w-full object-cover" />
           </div>
