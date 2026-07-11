@@ -64,7 +64,7 @@ function Index() {
 
         <h1 className="text-lg font-bold uppercase tracking-[0.35em]">thelordharvey</h1>
         <p className="mt-3 text-center text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          Follow the movement · link in bio
+          Follow the Lord
         </p>
 
         <div className="mt-10 flex w-full flex-col gap-3">
