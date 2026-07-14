@@ -77,15 +77,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "US Macro Scenario Analyser — Current Economic State" },
-      { name: "description", content: "Live-style dashboard classifying the current US macroeconomic scenario using PMI, CESI, the yield curve, Fed policy stance and the T-S-C framework." },
-      { property: "og:title", content: "US Macro Scenario Analyser" },
-      { property: "og:description", content: "Classify the current US macro regime with PMI, CESI, yield curve and cross-asset implications." },
+      { title: "thelordharvey — Links" },
+      { name: "description", content: "Follow thelordharvey on Instagram, Snapchat and TikTok." },
+      { property: "og:title", content: "thelordharvey — Links" },
+      { property: "og:description", content: "Follow thelordharvey on Instagram, Snapchat and TikTok." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "US Macro Scenario Analyser" },
-      { name: "twitter:description", content: "Classify the current US macro regime with PMI, CESI, yield curve and cross-asset implications." },
+      { name: "twitter:title", content: "thelordharvey — Links" },
+      { name: "twitter:description", content: "Follow thelordharvey on Instagram, Snapchat and TikTok." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/68cafc82-e5ec-48df-8edf-cef53d40de09/id-preview-a7d5aeaf--a0ce4986-d61f-436f-85f2-ab094dc3b81c.lovable.app-1783790140716.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/68cafc82-e5ec-48df-8edf-cef53d40de09/id-preview-a7d5aeaf--a0ce4986-d61f-436f-85f2-ab094dc3b81c.lovable.app-1783790140716.png" },
     ],
     links: [
       {
