@@ -28,20 +28,22 @@ const DEFAULTS: Inputs = {
   pmi: 51.7,
   pmiPrev: 50.3,
   cesi: 12,
-  cpiYoY: 4.2,
-  cpiMoM: 0.5,
+  cpiYoY: 3.5,
+  cpiMoM: -0.4,
   cpiTarget: 2.0,
   fedRate: 4.25,
   us2y: 3.85,
   us10y: 4.25,
-  unemployment: 4.3,
-  nfp: 139,
+  unemployment: 4.2,
+  nfp: 57,
   gdp: 2.1,
   ismManufacturing: 53.3,
   ismServices: 54.0,
   retailLongPct: 62,
   cotLargeSpecGold: "long",
 };
+
+const DATA_AS_OF = "Latest defaults as of Jul 14, 2026: CPI is June 2026 BLS/ForexFactory actual; NFP and unemployment are June 2026 BLS/ForexFactory actual; ISM prints are June 2026 ISM/ForexFactory actual.";
 
 function pmiZone(pmi: number) {
   if (pmi >= 55) return { label: "Strong Expansion", tone: "good", note: "Economy growing rapidly" };
@@ -124,6 +126,7 @@ function Dashboard() {
     >
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Header overall={overall.label} tone={overall.tone} phase={phase.label} />
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{DATA_AS_OF}</p>
 
         <section className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Kpi title="US Composite PMI" value={i.pmi.toFixed(1)} sub={`${pmi.label} · Δ ${pmiDelta}`} tone={pmi.tone} hint="Above 50 = expansion, below 42.3 = recession risk" />
@@ -133,13 +136,13 @@ function Dashboard() {
         </section>
 
         <section className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          <MiniStat label="CPI Y/Y" value={`${i.cpiYoY}%`} />
-          <MiniStat label="CPI M/M" value={`${i.cpiMoM}%`} />
-          <MiniStat label="ISM Manufacturing" value={i.ismManufacturing.toFixed(1)} />
-          <MiniStat label="ISM Services" value={i.ismServices.toFixed(1)} />
+          <MiniStat label="CPI Y/Y" value={`${i.cpiYoY}%`} source="Jun 2026 actual" />
+          <MiniStat label="CPI M/M" value={`${i.cpiMoM}%`} source="Jun 2026 actual" />
+          <MiniStat label="ISM Manufacturing" value={i.ismManufacturing.toFixed(1)} source="Jun 2026 actual" />
+          <MiniStat label="ISM Services" value={i.ismServices.toFixed(1)} source="Jun 2026 actual" />
           <MiniStat label="GDP QoQ (ann.)" value={`${i.gdp}%`} />
-          <MiniStat label="Unemployment" value={`${i.unemployment}%`} />
-          <MiniStat label="NFP (k)" value={`${i.nfp}`} />
+          <MiniStat label="Unemployment" value={`${i.unemployment}%`} source="Jun 2026 actual" />
+          <MiniStat label="NFP (k)" value={`${i.nfp}`} source="Jun 2026 actual" />
           <MiniStat label="US 2Y" value={`${i.us2y}%`} />
           <MiniStat label="US 10Y" value={`${i.us10y}%`} />
         </section>
@@ -343,11 +346,12 @@ function Kpi({ title, value, sub, tone, hint }: { title: string; value: string; 
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: string }) {
+function MiniStat({ label, value, source }: { label: string; value: string; source?: string }) {
   return (
     <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
       <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{label}</div>
       <div className="mt-1 text-lg font-bold">{value}</div>
+      {source ? <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">{source}</div> : null}
     </div>
   );
 }
