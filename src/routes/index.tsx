@@ -10,6 +10,7 @@ type Inputs = {
   pmiPrev: number;
   cesi: number;
   cpiYoY: number;
+  cpiMoM: number;
   cpiTarget: number;
   fedRate: number;
   us2y: number;
@@ -17,6 +18,8 @@ type Inputs = {
   unemployment: number;
   nfp: number;
   gdp: number;
+  ismManufacturing: number;
+  ismServices: number;
   retailLongPct: number;
   cotLargeSpecGold: "long" | "short" | "neutral";
 };
@@ -25,14 +28,17 @@ const DEFAULTS: Inputs = {
   pmi: 51.7,
   pmiPrev: 50.3,
   cesi: 12,
-  cpiYoY: 2.9,
+  cpiYoY: 2.4,
+  cpiMoM: 0.2,
   cpiTarget: 2.0,
-  fedRate: 4.5,
-  us2y: 4.1,
-  us10y: 4.3,
-  unemployment: 4.2,
-  nfp: 165,
-  gdp: 1.8,
+  fedRate: 4.25,
+  us2y: 3.85,
+  us10y: 4.25,
+  unemployment: 4.3,
+  nfp: 139,
+  gdp: 2.1,
+  ismManufacturing: 48.7,
+  ismServices: 51.6,
   retailLongPct: 62,
   cotLargeSpecGold: "long",
 };
@@ -128,6 +134,9 @@ function Dashboard() {
 
         <section className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           <MiniStat label="CPI Y/Y" value={`${i.cpiYoY}%`} />
+          <MiniStat label="CPI M/M" value={`${i.cpiMoM}%`} />
+          <MiniStat label="ISM Manufacturing" value={i.ismManufacturing.toFixed(1)} />
+          <MiniStat label="ISM Services" value={i.ismServices.toFixed(1)} />
           <MiniStat label="GDP QoQ (ann.)" value={`${i.gdp}%`} />
           <MiniStat label="Unemployment" value={`${i.unemployment}%`} />
           <MiniStat label="NFP (k)" value={`${i.nfp}`} />
