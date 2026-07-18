@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { fetchMacro } from "@/lib/macro.functions";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -43,7 +46,7 @@ const DEFAULTS: Inputs = {
   cotLargeSpecGold: "long",
 };
 
-const DATA_AS_OF = "Latest defaults as of Jul 14, 2026: CPI is June 2026 BLS/ForexFactory actual; NFP and unemployment are June 2026 BLS/ForexFactory actual; ISM prints are June 2026 ISM/ForexFactory actual.";
+const DATA_AS_OF = "Live data auto-refreshed every 15 minutes from FRED (Federal Reserve St. Louis). ISM PMI, CESI and COT are not on FRED — edit manually below.";
 
 function pmiZone(pmi: number) {
   if (pmi >= 55) return { label: "Strong Expansion", tone: "good", note: "Economy growing rapidly" };
@@ -103,6 +106,29 @@ function crossAssetBias(i: Inputs) {
 
 function Dashboard() {
   const [i, setI] = useState<Inputs>(DEFAULTS);
+  const fetchFn = useServerFn(fetchMacro);
+  const { data: live, dataUpdatedAt, isFetching, error } = useQuery({
+    queryKey: ["macro"],
+    queryFn: () => fetchFn(),
+    refetchInterval: 15 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
+  });
+
+  useEffect(() => {
+    if (!live) return;
+    setI((prev) => ({
+      ...prev,
+      cpiYoY: live.cpiYoY ?? prev.cpiYoY,
+      cpiMoM: live.cpiMoM ?? prev.cpiMoM,
+      unemployment: live.unemployment?.value ?? prev.unemployment,
+      nfp: live.nfp ?? prev.nfp,
+      fedRate: live.fedRate?.value ?? prev.fedRate,
+      us2y: live.us2y?.value ?? prev.us2y,
+      us10y: live.us10y?.value ?? prev.us10y,
+      gdp: live.gdp?.value ?? prev.gdp,
+    }));
+  }, [live]);
+
   const pmi = pmiZone(i.pmi);
   const cesi = cesiZone(i.cesi);
   const curve = curveSignal(i.us2y, i.us10y);
@@ -127,6 +153,13 @@ function Dashboard() {
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Header overall={overall.label} tone={overall.tone} phase={phase.label} />
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{DATA_AS_OF}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+          <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 ${error ? "border-rose-400/40 text-rose-300" : "border-emerald-400/40 text-emerald-300"}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${error ? "bg-rose-400" : "bg-emerald-400"} ${isFetching ? "animate-pulse" : ""}`} />
+            {error ? "FRED offline · showing cached" : isFetching ? "Refreshing FRED…" : "Live · FRED"}
+          </span>
+          {dataUpdatedAt ? <span>Updated {new Date(dataUpdatedAt).toLocaleTimeString()}</span> : null}
+        </div>
 
         <section className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Kpi title="US Composite PMI" value={i.pmi.toFixed(1)} sub={`${pmi.label} · Δ ${pmiDelta}`} tone={pmi.tone} hint="Above 50 = expansion, below 42.3 = recession risk" />
@@ -136,15 +169,15 @@ function Dashboard() {
         </section>
 
         <section className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          <MiniStat label="CPI Y/Y" value={`${i.cpiYoY}%`} source="Jun 2026 actual" />
-          <MiniStat label="CPI M/M" value={`${i.cpiMoM}%`} source="Jun 2026 actual" />
-          <MiniStat label="ISM Manufacturing" value={i.ismManufacturing.toFixed(1)} source="Jun 2026 actual" />
-          <MiniStat label="ISM Services" value={i.ismServices.toFixed(1)} source="Jun 2026 actual" />
-          <MiniStat label="GDP QoQ (ann.)" value={`${i.gdp}%`} />
-          <MiniStat label="Unemployment" value={`${i.unemployment}%`} source="Jun 2026 actual" />
-          <MiniStat label="NFP (k)" value={`${i.nfp}`} source="Jun 2026 actual" />
-          <MiniStat label="US 2Y" value={`${i.us2y}%`} />
-          <MiniStat label="US 10Y" value={`${i.us10y}%`} />
+          <MiniStat label="CPI Y/Y" value={`${i.cpiYoY}%`} source={live?.cpiDate ? `FRED ${live.cpiDate}` : "manual"} />
+          <MiniStat label="CPI M/M" value={`${i.cpiMoM}%`} source={live?.cpiDate ? `FRED ${live.cpiDate}` : "manual"} />
+          <MiniStat label="ISM Manufacturing" value={i.ismManufacturing.toFixed(1)} source="manual" />
+          <MiniStat label="ISM Services" value={i.ismServices.toFixed(1)} source="manual" />
+          <MiniStat label="GDP QoQ (ann.)" value={`${i.gdp}%`} source={live?.gdp ? `FRED ${live.gdp.date}` : "manual"} />
+          <MiniStat label="Unemployment" value={`${i.unemployment}%`} source={live?.unemployment ? `FRED ${live.unemployment.date}` : "manual"} />
+          <MiniStat label="NFP (k)" value={`${i.nfp}`} source={live?.nfpDate ? `FRED ${live.nfpDate}` : "manual"} />
+          <MiniStat label="US 2Y" value={`${i.us2y}%`} source={live?.us2y ? `FRED ${live.us2y.date}` : "manual"} />
+          <MiniStat label="US 10Y" value={`${i.us10y}%`} source={live?.us10y ? `FRED ${live.us10y.date}` : "manual"} />
         </section>
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
