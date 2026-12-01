@@ -1,5 +1,6 @@
 import { Badge, Card, Gauge, Plain, Source, Stat, Table } from "./ui";
-import { show, month } from "./EstimatesTab";
+import { show } from "./EstimatesTab";
+import { month } from "./guess";
 import { FOMC_URL } from "@/lib/macro/catalog";
 import { fmt, frDate, signed } from "@/lib/macro/series";
 import type { Model } from "./model";

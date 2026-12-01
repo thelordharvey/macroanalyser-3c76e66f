@@ -4,6 +4,8 @@ import { Lines } from "./charts";
 import { fmt, frDate, signed } from "@/lib/macro/series";
 import { TradingView } from "./TradingView";
 import type { Model } from "./model";
+import { ISM, ISM_CHECKED, ismStatus } from "@/lib/macro/ism";
+import { month } from "./guess";
 
 /** Heatmap divergente : rouge = opposés, gris = aucun lien, bleu = même sens. */
 const heat = (r: number | null) =>
@@ -14,8 +16,6 @@ const heat = (r: number | null) =>
       : `rgba(235,98,99,${Math.abs(r) * 0.75})`;
 
 const MANUAL = [
-  ["ismm", "ISM Manufacturier", "Au-dessus de 50 : expansion"],
-  ["isms", "ISM Services", "Au-dessus de 50 : expansion"],
   ["pmi", "PMI Composite", "50 : seuil ; 55 : forte expansion"],
   [
     "cesi",
@@ -231,6 +231,27 @@ export function MarketsTab({ m }: { m: Model }) {
             Indisponible{m.cot.bitcoinError ? ` (${m.cot.bitcoinError})` : ""}.
           </p>
         )}
+      </Card>
+      <Card title="ISM : derniers chiffres publiés (hors score)">
+        <Table
+          head={["Indice", "Mois", "Chiffre", "Précédent", "État", "Suivant"]}
+          rows={ISM.map((i) => {
+            const [date, value] = i.history[i.history.length - 1];
+            return [
+              <a className="underline" href={i.source} target="_blank" rel="noopener noreferrer">
+                {i.label}
+              </a>,
+              month(date),
+              fmt(value, 1),
+              fmt(i.history[i.history.length - 2][1], 1),
+              ismStatus(i, m.today),
+              i.nextText,
+            ];
+          })}
+        />
+        <p className="mt-2 text-xs text-slate-400">
+          Relevé à la main le {frDate(ISM_CHECKED)}. Au-dessus de 50 : activité en hausse.
+        </p>
       </Card>
       <Card title="Indicateurs sans source gratuite (saisie manuelle, hors score)">
         <Manual today={m.today} />

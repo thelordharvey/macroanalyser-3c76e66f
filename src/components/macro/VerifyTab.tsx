@@ -71,7 +71,8 @@ export function VerifyTab({ m, errors }: { m: Model; errors: Record<string, stri
           </li>
           <li>
             Sans source gratuite compatible, ne sont pas calculés : prix de l'or, cuivre, XLY/XLP,
-            indice MOVE, ISM, PMI, CESI, prévisions des économistes.
+            indice MOVE, PMI S&P Global, CESI, prévisions des économistes. Les ISM sont relevés à la
+            main dans les communiqués, datés et hors score.
           </li>
           <li>
             Le dollar utilisé est l'indice large de la Fed, différent du DXY affiché par les

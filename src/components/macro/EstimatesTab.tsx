@@ -4,29 +4,11 @@ import type { Forecast } from "@/lib/macro/forecast";
 import { fmt, frDate, signed, addMonths, type Series } from "@/lib/macro/series";
 import { Badge, Card, Plain, Source, Table } from "./ui";
 import type { Model } from "./model";
+import { Guess, month, parse } from "./guess";
+import { IsmCards } from "./IsmCards";
 
-export const month = (d: string | null) =>
-  d
-    ? new Date(`${d}T00:00:00Z`).toLocaleDateString("fr-FR", {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : "—";
 export const show = (f: Forecast, v: number | null | undefined) =>
   f.kind === "level" ? fmt(v, f.digits, f.unit) : signed(v, f.digits, f.unit);
-
-/** Encadré en pointillés : tout ce qui est dedans est une supposition. */
-export function Guess({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-dashed border-violet-300/60 bg-violet-400/10 p-3">
-      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-        Supposition · pas un chiffre réel
-      </div>
-      {children}
-    </div>
-  );
-}
 
 function EstimateCard({ f, m }: { f: Forecast; m: Model }) {
   const e = f.estimate;
@@ -108,26 +90,9 @@ function EstimateCard({ f, m }: { f: Forecast; m: Model }) {
 }
 
 const MANUAL = [
-  [
-    "ism-manufacturier",
-    "ISM Manufacturier",
-    "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/",
-  ],
-  [
-    "ism-services",
-    "ISM Services",
-    "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/",
-  ],
   ["pmi-composite", "PMI Composite (S&P Global)", "https://www.pmi.spglobal.com/"],
   ["cesi", "Indice de surprise (CESI)", "https://en.macromicro.me/"],
 ] as const;
-
-const parse = (text: string) =>
-  text
-    .split(/[;\s]+/)
-    .filter(Boolean)
-    .map((x) => Number(x.replace(",", ".")))
-    .filter((x) => Number.isFinite(x));
 
 function ManualSeries({ id, label, url }: { id: string; label: string; url: string }) {
   const [text, setText] = useState("");
@@ -244,7 +209,14 @@ export function EstimatesTab({ m }: { m: Model }) {
           ]}
         />
       </Card>
-      <Card title="ISM et PMI : saisissez l'historique pour obtenir une estimation">
+      <Card title="ISM Manufacturier et ISM Services">
+        <IsmCards today={m.today} />
+        <p className="mt-3 text-xs text-slate-400">
+          Indice principal uniquement. L'ISM n'est pas actualisé automatiquement et n'entre dans
+          aucun score. La prévision des économistes se lit sur ForexFactory.
+        </p>
+      </Card>
+      <Card title="PMI S&P Global et CESI : saisissez l'historique pour obtenir une estimation">
         <p className="mb-3 text-xs text-slate-400">
           Ces indices appartiennent à des organismes privés et ne sont pas fournis automatiquement.
           Vos saisies restent dans ce navigateur.
