@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiStatusRouteImport } from './routes/api/status'
+import { Route as ApiSyntheseRouteImport } from './routes/api/synthese'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const ApiStatusRoute = ApiStatusRouteImport.update({
   path: '/api/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSyntheseRoute = ApiSyntheseRouteImport.update({
+  id: '/api/synthese',
+  path: '/api/synthese',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/status': typeof ApiStatusRoute
+  '/api/synthese': typeof ApiSyntheseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/status': typeof ApiStatusRoute
+  '/api/synthese': typeof ApiSyntheseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/status': typeof ApiStatusRoute
+  '/api/synthese': typeof ApiSyntheseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/status'
+  fullPaths: '/' | '/api/status' | '/api/synthese'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/status'
-  id: '__root__' | '/' | '/api/status'
+  to: '/' | '/api/status' | '/api/synthese'
+  id: '__root__' | '/' | '/api/status' | '/api/synthese'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiStatusRoute: typeof ApiStatusRoute
+  ApiSyntheseRoute: typeof ApiSyntheseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/synthese': {
+      id: '/api/synthese'
+      path: '/api/synthese'
+      fullPath: '/api/synthese'
+      preLoaderRoute: typeof ApiSyntheseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiStatusRoute: ApiStatusRoute,
+  ApiSyntheseRoute: ApiSyntheseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
