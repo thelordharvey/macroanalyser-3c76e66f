@@ -11,6 +11,7 @@ import {
 import { fmt, frDate, signed } from "@/lib/macro/series";
 import { Badge, Card, Gauge, Plain, RING, toneOfDir, type Tone } from "./ui";
 import { TradingView } from "./TradingView";
+import { show } from "./EstimatesTab";
 import type { Model } from "./model";
 
 const regimeTone = (r: string): Tone =>
@@ -246,11 +247,25 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
             {next.length ? (
               <ul className="mt-3 space-y-2 text-xs">
                 {next.map((e) => (
-                  <li key={e.date + e.name} className="flex justify-between gap-2">
-                    <span>{e.name}</span>
-                    <span className="whitespace-nowrap text-slate-400">
-                      {frDate(e.date)} · {e.days === 0 ? "aujourd'hui" : `J-${e.days}`}
-                    </span>
+                  <li key={e.date + e.name}>
+                    <div className="flex justify-between gap-2">
+                      <span>{e.name}</span>
+                      <span className="whitespace-nowrap text-slate-400">
+                        {frDate(e.date)} · {e.days === 0 ? "aujourd'hui" : `J-${e.days}`}
+                      </span>
+                    </div>
+                    {m.forecasts
+                      .filter((f) => f.release === e.name && f.nextRelease === e.date && f.estimate)
+                      .slice(0, 3)
+                      .map((f) => (
+                        <div
+                          key={f.key}
+                          className="mt-1 rounded border border-dashed border-violet-300/50 bg-violet-400/10 px-1.5 py-0.5 text-violet-200"
+                        >
+                          Supposition · {f.label} ≈ {show(f, f.estimate!.value)} (dernier réel{" "}
+                          {show(f, f.lastValue)})
+                        </div>
+                      ))}
                   </li>
                 ))}
               </ul>

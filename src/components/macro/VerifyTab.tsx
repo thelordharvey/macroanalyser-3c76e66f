@@ -55,6 +55,14 @@ export function VerifyTab({ m, errors }: { m: Model; errors: Record<string, stri
           </p>
         </div>
       </Card>
+      <Card title="Les estimations (suppositions)">
+        <p className="text-sm">
+          Cinq méthodes simples (dernier chiffre, moyennes sur 3, 6 et 12 publications, retour vers
+          la moyenne) sont rejouées sur les 24 dernières publications au maximum. Celle qui s'est le
+          moins trompée estime la suivante ; la fourchette reprend l'écart qui a couvert 8 essais
+          sur 10. Aucune estimation n'entre dans les scores ni dans la décision T-S-C.
+        </p>
+      </Card>
       <Card title="Limites à connaître">
         <ul className="list-inside list-disc space-y-1 text-sm">
           <li>

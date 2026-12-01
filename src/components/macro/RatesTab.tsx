@@ -1,5 +1,6 @@
 import { arrow, Card, Plain, Source, Stat, Table, toneOfDir, Badge } from "./ui";
 import { Lines } from "./charts";
+import { DebtCards } from "./DebtCard";
 import { fmt, join, signed } from "@/lib/macro/series";
 import type { Model } from "./model";
 
@@ -97,6 +98,7 @@ export function RatesTab({ m }: { m: Model }) {
           <p>Indisponible : il manque une des séries nécessaires.</p>
         )}
       </Card>
+      <DebtCards m={m} />
 
       <Card title="3. Les preuves">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,7 +1,15 @@
-export type Freq = "D" | "Dw" | "W" | "M" | "Ml" | "Q";
+export type Freq = "D" | "Dw" | "W" | "M" | "Ml" | "Q" | "Ql";
 
 /** Âge maximal (jours depuis la date d'observation) avant le badge « Périmé ». */
-export const STALE_DAYS: Record<Freq, number> = { D: 8, Dw: 14, W: 16, M: 100, Ml: 130, Q: 220 };
+export const STALE_DAYS: Record<Freq, number> = {
+  D: 8,
+  Dw: 14,
+  W: 16,
+  M: 100,
+  Ml: 130,
+  Q: 220,
+  Ql: 300,
+};
 
 type Meta = { label: string; freq: Freq; years: number };
 const m = (
@@ -52,6 +60,9 @@ export const CATALOG = {
   HSN1F: m("Ventes de logements neufs", "M"),
   MSACSR: m("Stock de logements neufs (mois)", "M"),
   CSUSHPINSA: m("Prix immobiliers Case-Shiller", "Ml"),
+  NASDAQCOM: m("Nasdaq Composite", "D"),
+  GFDEBTN: m("Dette publique fédérale (millions $)", "Ql"),
+  A091RC1Q027SBEA: m("Intérêts payés par l'État (Md$, rythme annuel)", "Ql"),
 } satisfies Record<string, Meta>;
 
 export type SeriesId = keyof typeof CATALOG;
@@ -93,7 +104,7 @@ export const RELEASES: [RegExp, string][] = [
   [/^Personal Income and Outlays$/i, "Revenus et inflation PCE"],
   [/^Gross Domestic Product$/i, "PIB"],
   [/Advance Monthly Sales for Retail/i, "Ventes au détail"],
-  [/Unemployment Insurance Weekly Claims/i, "Inscriptions au chômage"],
+  [/^Unemployment Insurance Weekly Claims Report$/i, "Inscriptions au chômage"],
   [/Industrial Production and Capacity Utilization/i, "Production industrielle"],
   [/^New Residential Construction$/i, "Mises en chantier et permis"],
   [/^New Residential Sales$/i, "Ventes de logements neufs"],

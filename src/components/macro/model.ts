@@ -9,6 +9,8 @@ import {
   narrative,
 } from "@/lib/macro/analysis";
 import { computeTransmission, upcomingEvents } from "@/lib/macro/decision";
+import { computeDebt } from "@/lib/macro/debt";
+import { computeForecasts } from "@/lib/macro/forecast";
 import { computeFed } from "@/lib/macro/fed";
 import { computeRisk, type Data } from "@/lib/macro/risk";
 import type { CotMarket, Release } from "@/lib/macro/load.server";
@@ -32,6 +34,8 @@ export function buildModel(
     gold,
     transmission: computeTransmission(data, today),
     calendarOk: releases.length > 0,
+    forecasts: computeForecasts(data, releases, today),
+    debt: computeDebt(data, today),
     events: upcomingEvents(releases, today),
     alerts: computeAlerts(data, today, risk),
     publications: latestPublications(data),

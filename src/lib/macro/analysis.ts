@@ -129,6 +129,20 @@ export function computeAlerts(
     }
   }
   const b = computeBonds(d, today);
+  const long = s(d, "DGS10");
+  for (let i = Math.max(1, long.length - 20); i < long.length; i++) {
+    const above = long[i][1] >= 5;
+    if (above !== long[i - 1][1] >= 5 && long[i][0] >= addDays(today, -30))
+      out.push({
+        date: long[i][0],
+        level: "haute",
+        area: "Obligations",
+        title: `Taux 10 ans ${above ? "repasse au-dessus" : "repasse sous"} de 5 % (${fmt(long[i][1], 2, " %")})`,
+        why: above
+          ? "Seuil surveillé : le coût de la dette de l'État et du crédit pèse davantage. Surveiller les annonces du Trésor et de la Fed et la réaction de la Bourse."
+          : "La pression sur le coût de la dette se relâche ; vérifier si la baisse vient d'une peur boursière.",
+      });
+  }
   for (const [x, name] of [
     [b.t10y2y, "10A-2A"],
     [b.t10y3m, "10A-3M"],

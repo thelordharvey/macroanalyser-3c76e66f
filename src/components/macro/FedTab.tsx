@@ -1,4 +1,5 @@
 import { Badge, Card, Gauge, Plain, Source, Stat, Table } from "./ui";
+import { show, month } from "./EstimatesTab";
 import { FOMC_URL } from "@/lib/macro/catalog";
 import { fmt, frDate, signed } from "@/lib/macro/series";
 import type { Model } from "./model";
@@ -139,16 +140,36 @@ export function FedTab({ m }: { m: Model }) {
         )}
       </Card>
 
-      <Card title="Dernières publications">
+      <Card title="Dernières publications, avec supposition pour la suivante">
         <Table
-          head={["Indicateur", "Période", "Dernier", "Précédent", "Source"]}
-          rows={m.publications.map((p) => [
-            p.label,
-            frDate(p.date),
-            p.value,
-            p.before,
-            <Source data={m.data} ids={[p.id]} today={m.today} />,
-          ])}
+          head={[
+            "Indicateur",
+            "Période",
+            "Dernier (réel)",
+            "Précédent (réel)",
+            "Prochain (supposition)",
+            "Source",
+          ]}
+          rows={m.publications.map((p) => {
+            const f = m.forecasts.find((x) => x.series === p.id);
+            return [
+              p.label,
+              frDate(p.date),
+              p.value,
+              p.before,
+              f?.estimate ? (
+                <span className="inline-block rounded border border-dashed border-violet-300/60 bg-violet-400/10 px-1.5 py-0.5 text-violet-200">
+                  ≈ {show(f, f.estimate.value)}{" "}
+                  <span className="text-[10px]">
+                    ({f.weekly ? "sem. suivante" : month(f.period)})
+                  </span>
+                </span>
+              ) : (
+                "—"
+              ),
+              <Source data={m.data} ids={[p.id]} today={m.today} />,
+            ];
+          })}
         />
       </Card>
     </div>
