@@ -34,7 +34,7 @@ export const ISM: IsmIndex[] = [
     label: "ISM Manufacturier",
     released: "2026-12-01",
     next: "2027-01-04",
-    nextText: "début janvier 2027 (date à confirmer)",
+    nextText: "4 ou 5 janvier 2027 (date à confirmer)",
     history: monthly(
       [2025, 11],
       [48.0, 47.9, 52.6, 52.4, 52.7, 52.7, 54.0, 53.3, 55.6, 54.6, 54.5, 55.5, 55.4],
