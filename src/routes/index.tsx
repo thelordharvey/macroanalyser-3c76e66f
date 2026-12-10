@@ -14,12 +14,14 @@ import { GoldTab } from "@/components/macro/GoldTab";
 import { MarketsTab } from "@/components/macro/MarketsTab";
 import { VerifyTab } from "@/components/macro/VerifyTab";
 import { EstimatesTab } from "@/components/macro/EstimatesTab";
+import { ScenariosTab } from "@/components/macro/ScenariosTab";
 import { Badge, Card } from "@/components/macro/ui";
 
 export const Route = createFileRoute("/")({ component: Dashboard });
 
 const TABS = [
   ["decision", "Décision"],
+  ["scenarios", "Scénarios"],
   ["taux", "Taux → Bourse"],
   ["estimations", "Estimations"],
   ["fed", "Fed"],
@@ -141,6 +143,9 @@ function Dashboard() {
         {model ? (
           <>
             {tab === "decision" && <DecisionTab m={model} go={go} />}
+            {tab === "scenarios" && fred.data && (
+              <ScenariosTab m={model} releases={fred.data.releases} cot={cot.data} />
+            )}
             {tab === "taux" && <RatesTab m={model} />}
             {tab === "estimations" && <EstimatesTab m={model} />}
             {tab === "fed" && <FedTab m={model} />}
