@@ -46,11 +46,11 @@ function IsmCard({ index, today }: { index: IsmIndex; today: string }) {
           {added.length ? "avec votre saisie" : status}
         </Badge>
       </div>
-      <div className="mt-3 text-[11px] uppercase tracking-wider text-slate-400">
+      <div className="mt-3 text-[11px] uppercase tracking-wider text-neutral-400">
         {added.length ? "Dernier chiffre saisi" : "Chiffre publié"} · {month(date)}
       </div>
       <div className="text-2xl font-bold">{fmt(value, 1)}</div>
-      <div className="text-xs text-slate-300">
+      <div className="text-xs text-neutral-300">
         Précédent : {fmt(previous, 1)} ({signed(value - previous, 1)}) ·{" "}
         {value >= 50 ? "au-dessus de 50 : activité en hausse" : "sous 50 : activité en baisse"}
       </div>
@@ -58,21 +58,21 @@ function IsmCard({ index, today }: { index: IsmIndex; today: string }) {
         href={index.source}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1 block text-[11px] text-slate-400 underline"
+        className="mt-1 block text-[11px] text-neutral-400 underline"
       >
         Source : {index.sourceLabel}, relevé à la main le {frDate(ISM_CHECKED)}
       </a>
-      <p className="mt-1 text-[11px] text-slate-400">Chiffre suivant : {index.nextText}.</p>
+      <p className="mt-1 text-[11px] text-neutral-400">Chiffre suivant : {index.nextText}.</p>
       <div className="mt-3">
         <Guess>
           {e ? (
             <>
-              <div className="mt-1 text-xs text-slate-300">{month(addMonths(date, 1))}</div>
+              <div className="mt-1 text-xs text-neutral-300">{month(addMonths(date, 1))}</div>
               <div className="text-2xl font-bold">≈ {fmt(e.value, 1)}</div>
               <div className="text-xs">
                 Fourchette : {fmt(e.value - e.range, 1)} à {fmt(e.value + e.range, 1)}
               </div>
-              <div className="mt-1 text-xs text-slate-300">
+              <div className="mt-1 text-xs text-neutral-300">
                 Méthode : {e.method} · {e.tests} essais · erreur moyenne {fmt(e.mae, 1)} · fiabilité{" "}
                 {e.reliability}
               </div>
@@ -84,7 +84,7 @@ function IsmCard({ index, today }: { index: IsmIndex; today: string }) {
           )}
         </Guess>
       </div>
-      <label className="mt-3 block text-xs text-slate-300">
+      <label className="mt-3 block text-xs text-neutral-300">
         Nouveaux chiffres sortis après {month(lastDate)} (facultatif, du plus ancien au plus récent)
         <input
           value={text}

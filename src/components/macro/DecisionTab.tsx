@@ -143,24 +143,24 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-slate-300">
+      <p className="text-sm text-neutral-300">
         Comment lire cette page : <b>1.</b> regardez les trois cartes, <b>2.</b> choisissez un
         actif, <b>3.</b> suivez Thème → Structure → Catalyseur jusqu'à la conclusion.
       </p>
       <div className="grid gap-4 md:grid-cols-3">
         {tiles.map((t) => (
           <div key={t.q} className={`rounded-2xl border bg-white/5 p-5 ${RING[t.tone]}`}>
-            <div className="text-xs text-slate-400">{t.q}</div>
+            <div className="text-xs text-neutral-400">{t.q}</div>
             <div className="mt-2 text-2xl font-bold uppercase">{t.a}</div>
-            <p className="mb-4 mt-1 text-sm text-slate-300">En clair : {t.plain}</p>
+            <p className="mb-4 mt-1 text-sm text-neutral-300">En clair : {t.plain}</p>
             <Gauge value={t.score} threshold={t.t} left={t.l} right={t.r} />
             <div className="mt-3 flex items-center justify-between text-xs">
-              <span className="text-slate-400">
+              <span className="text-neutral-400">
                 Score {t.score === null ? "indisponible" : signed(t.score, 0)}
               </span>
               <button
                 onClick={() => go(t.tab)}
-                className="underline decoration-dotted underline-offset-4 hover:text-sky-300"
+                className="underline decoration-dotted underline-offset-4 hover:text-teal-300"
               >
                 Voir les preuves
               </button>
@@ -189,10 +189,10 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
               <span className="font-bold">1. Thème</span>
               <Badge tone={toneOfDir(theme.dir)}>{dirWord(theme.dir)}</Badge>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-neutral-400">
               Quelle est la grande histoire économique ?
             </p>
-            <ul className="mt-3 space-y-2 text-xs text-slate-300">
+            <ul className="mt-3 space-y-2 text-xs text-neutral-300">
               {theme.facts.map((f) => (
                 <li key={f}>{f}</li>
               ))}
@@ -203,8 +203,8 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
               <span className="font-bold">2. Structure</span>
               <Badge tone={toneOfDir(structure.dir)}>{dirWord(structure.dir)}</Badge>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Les flux et le prix confirment-ils ?</p>
-            <ul className="mt-3 space-y-2 text-xs text-slate-300">
+            <p className="mt-1 text-xs text-neutral-400">Les flux et le prix confirment-ils ?</p>
+            <ul className="mt-3 space-y-2 text-xs text-neutral-300">
               {structure.facts.map((f) => (
                 <li key={f}>{f}</li>
               ))}
@@ -235,7 +235,7 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
           </li>
           <li className="rounded-xl border border-white/10 bg-black/20 p-4">
             <div className="font-bold">3. Catalyseur</div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-neutral-400">
               Quelle annonce peut déclencher ou annuler le mouvement ?
             </p>
             {!m.calendarOk ? (
@@ -250,7 +250,7 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
                   <li key={e.date + e.name}>
                     <div className="flex justify-between gap-2">
                       <span>{e.name}</span>
-                      <span className="whitespace-nowrap text-slate-400">
+                      <span className="whitespace-nowrap text-neutral-400">
                         {frDate(e.date)} · {e.days === 0 ? "aujourd'hui" : `J-${e.days}`}
                       </span>
                     </div>
@@ -276,16 +276,16 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
         </ol>
 
         <div className={`mt-4 rounded-xl border-2 p-4 ${RING[d.tone]}`} aria-live="polite">
-          <div className="text-[11px] uppercase tracking-[0.25em] text-slate-400">
+          <div className="text-[11px] uppercase tracking-[0.25em] text-neutral-400">
             Conclusion · {ASSET_LABEL[asset]}
           </div>
           <div className="mt-1 text-2xl font-bold">{d.title}</div>
           <p className="mt-1 text-sm">{d.why}</p>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-neutral-300">
             <span className="font-bold">À faire : </span>
             {d.next}
           </p>
-          <p className="mt-3 text-[11px] text-slate-400">
+          <p className="mt-3 text-[11px] text-neutral-400">
             Un biais n'est pas une prévision certaine : ces règles ne sont pas testées sur le passé.
             Outil éducatif, pas un conseil financier. La décision reste la vôtre.
           </p>
@@ -301,7 +301,7 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
             garantie)
           </div>
           <table className="w-full text-left text-xs">
-            <thead className="text-slate-400">
+            <thead className="text-neutral-400">
               <tr>
                 <th className="py-2 pr-3">Annonce</th>
                 <th className="py-2 pr-3">Plus forte que prévu</th>
@@ -318,7 +318,7 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-2 text-[11px] text-neutral-400">
             Les prévisions des économistes ne viennent pas de FRED : consultez un calendrier comme{" "}
             <a
               className="underline"
@@ -347,7 +347,7 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
         {m.story.contradictions.length ? (
           <div className="mt-4">
             <div className="text-xs font-bold text-amber-300">Signaux contradictoires</div>
-            <ul className="mt-1 list-inside list-disc text-xs text-slate-300">
+            <ul className="mt-1 list-inside list-disc text-xs text-neutral-300">
               {m.story.contradictions.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -355,14 +355,14 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
           </div>
         ) : null}
         {m.story.drivers.length ? (
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-neutral-400">
             Moteurs principaux du sentiment :{" "}
             {m.story.drivers
               .map((x) => `${x.label} (${signed(x.contribution, 0)} pts)`)
               .join(" · ")}
           </p>
         ) : null}
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-neutral-400">
           Couverture des données : sentiment {m.risk.available} %, Fed {fmt(m.fed.coverage, 0)} %.
         </p>
       </Card>
@@ -375,14 +375,14 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={a.level === "haute" ? "bad" : "warn"}>{a.area}</Badge>
                   <span className="font-bold">{a.title}</span>
-                  <span className="text-xs text-slate-400">{frDate(a.date)}</span>
+                  <span className="text-xs text-neutral-400">{frDate(a.date)}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-300">{a.why}</p>
+                <p className="mt-1 text-xs text-neutral-300">{a.why}</p>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-neutral-300">
             Aucun changement important détecté sur la période récente.
           </p>
         )}

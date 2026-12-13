@@ -3,7 +3,7 @@ import { fmt, frDate, signed } from "@/lib/macro/series";
 import { Badge, Card, Plain, Source, Stat } from "./ui";
 import type { Model } from "./model";
 
-const link = "underline decoration-dotted underline-offset-2 hover:text-sky-300";
+const link = "underline decoration-dotted underline-offset-2 hover:text-teal-300";
 
 export function DebtCards({ m }: { m: Model }) {
   const d = m.debt;
@@ -80,7 +80,7 @@ export function DebtCards({ m }: { m: Model }) {
             intérêt à un taux à 10 ans plus bas. La Fed, indépendante, fixe seulement le taux court.
           </Plain>
         </div>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-neutral-400">
           Cette grille de lecture vient de la vidéo « La Bourse s'effondre… et si c'était voulu ? »
           d'Elliot Hewitt (YoungTraderWealth). L'idée que des acteurs provoquent la peur pour faire
           baisser les taux est <b>son hypothèse, non démontrée</b> ; il précise lui-même ne pas

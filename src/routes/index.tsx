@@ -15,12 +15,14 @@ import { MarketsTab } from "@/components/macro/MarketsTab";
 import { VerifyTab } from "@/components/macro/VerifyTab";
 import { EstimatesTab } from "@/components/macro/EstimatesTab";
 import { ScenariosTab } from "@/components/macro/ScenariosTab";
+import { NewsTab } from "@/components/macro/NewsTab";
 import { Badge, Card } from "@/components/macro/ui";
 
 export const Route = createFileRoute("/")({ component: Dashboard });
 
 const TABS = [
   ["decision", "Décision"],
+  ["terminal", "Terminal"],
   ["scenarios", "Scénarios"],
   ["taux", "Taux → Bourse"],
   ["estimations", "Estimations"],
@@ -79,18 +81,17 @@ function Dashboard() {
   return (
     <main
       className="min-h-screen bg-background text-foreground"
-      style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}
     >
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <header className="border-b border-white/10 pb-4">
-          <div className="text-[10px] uppercase tracking-[0.35em] text-slate-400">
-            Marché américain · vue simple et vérifiable
-          </div>
-          <h1 className="mt-1 text-2xl font-bold uppercase tracking-tight sm:text-3xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             Macro Analyser
           </h1>
+          <p className="mt-1 text-sm text-neutral-400 sm:text-base">
+            Marché américain · vue simple et vérifiable
+          </p>
           <div
-            className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400"
+            className="mt-3 flex flex-wrap items-center gap-2 text-xs text-neutral-400"
             aria-live="polite"
           >
             {fred.isLoading ? (
@@ -132,7 +133,7 @@ function Dashboard() {
                 key={k}
                 onClick={() => go(k)}
                 aria-current={tab === k ? "page" : undefined}
-                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-bold ${tab === k ? "bg-primary text-primary-foreground" : "text-slate-300 hover:bg-white/10"}`}
+                className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-colors ${tab === k ? "bg-primary text-primary-foreground" : "text-neutral-300 hover:bg-white/10"}`}
               >
                 {label}
               </button>
@@ -140,7 +141,9 @@ function Dashboard() {
           </div>
         </nav>
 
-        {model ? (
+        {tab === "terminal" ? (
+          <NewsTab />
+        ) : model ? (
           <>
             {tab === "decision" && <DecisionTab m={model} go={go} />}
             {tab === "scenarios" && fred.data && (
@@ -163,7 +166,7 @@ function Dashboard() {
                 : "Impossible de lire les données pour le moment. Aucune valeur de remplacement n'est affichée."}
             </p>
             {fred.data ? (
-              <ul className="mt-3 text-xs text-slate-400">
+              <ul className="mt-3 text-xs text-neutral-400">
                 {Object.entries(fred.data.errors)
                   .slice(0, 5)
                   .map(([k, v]) => (
@@ -176,8 +179,8 @@ function Dashboard() {
           </Card>
         )}
 
-        <footer className="mt-10 border-t border-white/10 pt-4 text-[10px] uppercase tracking-[0.25em] text-slate-400">
-          Usage éducatif · pas un conseil financier · sources : FRED, CFTC
+        <footer className="mt-10 border-t border-white/10 pt-4 text-xs text-neutral-400">
+          Usage éducatif · pas un conseil financier · sources : FRED, CFTC, Réserve fédérale, BBC, GDELT
         </footer>
       </div>
     </main>

@@ -4,7 +4,7 @@ import { DebtCards } from "./DebtCard";
 import { fmt, join, signed } from "@/lib/macro/series";
 import type { Model } from "./model";
 
-const link = "underline decoration-dotted underline-offset-2 hover:text-sky-300";
+const link = "underline decoration-dotted underline-offset-2 hover:text-teal-300";
 
 export function RatesTab({ m }: { m: Model }) {
   const t = m.transmission;
@@ -39,12 +39,12 @@ export function RatesTab({ m }: { m: Model }) {
             note="Un placement peu risqué qui rapporte davantage détourne de l'argent des actions."
           />
         </div>
-        <p className="mt-3 text-xs text-slate-300">
+        <p className="mt-3 text-xs text-neutral-300">
           Une hausse des taux n'implique pas toujours une baisse des actions : si les taux montent
           grâce à une croissance forte, les deux peuvent monter ensemble. C'est la <b>cause</b> de
           la hausse qui compte.
         </p>
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-neutral-400">
           Sources :{" "}
           <a
             className={link}
@@ -90,7 +90,7 @@ export function RatesTab({ m }: { m: Model }) {
                 tone={toneOfDir(t.verdict.dollar)}
               />
             </div>
-            <p className="mt-2 text-[11px] text-slate-400">
+            <p className="mt-2 text-[11px] text-neutral-400">
               Effets habituels déduits de la méthode, pas des variations garanties.
             </p>
           </>

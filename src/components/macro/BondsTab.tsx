@@ -17,7 +17,7 @@ export function BondsTab({ m }: { m: Model }) {
       <Card title="Mouvement actuel (20 séances)">
         <div className="text-2xl font-bold">{b.regime}</div>
         <p className="mt-1 text-sm">{b.meaning}</p>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-neutral-400">
           2 ans : {signed(b.d2 === null ? null : b.d2 * 100, 0, " pb")} · 10 ans :{" "}
           {signed(b.d10 === null ? null : b.d10 * 100, 0, " pb")} (100 pb = 1 point de pourcentage)
         </p>

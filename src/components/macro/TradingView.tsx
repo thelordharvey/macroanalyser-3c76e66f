@@ -47,7 +47,7 @@ export function TradingView({
         href={`https://www.tradingview.com/symbols/${symbol.replace(":", "-")}/`}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1 block text-[11px] text-slate-400 underline"
+        className="mt-1 block text-[11px] text-neutral-400 underline"
       >
         Graphique fourni par TradingView
       </a>

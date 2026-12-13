@@ -45,7 +45,7 @@ export function HousingTab({ m }: { m: Model }) {
             <Source data={m.data} ids={[r.id]} today={m.today} />,
           ])}
         />
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-neutral-400">
           Unités FRED : permis, mises en chantier et ventes neuves en milliers (rythme annuel) ;
           ventes anciennes en unités (rythme annuel, historique FRED court) ; Case-Shiller en
           indice, publié avec environ deux mois de retard.

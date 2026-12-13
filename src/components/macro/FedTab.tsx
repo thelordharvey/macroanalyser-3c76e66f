@@ -21,7 +21,7 @@ export function FedTab({ m }: { m: Model }) {
             note={f.daysToMeeting === null ? undefined : `Dans ${f.daysToMeeting} jours`}
           >
             <a
-              className="text-[11px] text-slate-400 underline"
+              className="text-[11px] text-neutral-400 underline"
               href={FOMC_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -75,7 +75,7 @@ export function FedTab({ m }: { m: Model }) {
             />
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-neutral-400">
           {f.penaltyText}. Couverture des données : {fmt(f.coverage, 0)} %.
         </p>
       </Card>
@@ -98,7 +98,7 @@ export function FedTab({ m }: { m: Model }) {
             />
           ) : null}
         </div>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-neutral-400">
           La cible officielle de la Fed (2 %) porte sur l'indice PCE, pas sur le CPI.
         </p>
       </Card>
@@ -117,11 +117,11 @@ export function FedTab({ m }: { m: Model }) {
                 {signed(c.points, 2)}
               </Badge>
             ),
-            <span className="text-slate-400">{c.rule}</span>,
+            <span className="text-neutral-400">{c.rule}</span>,
             <Source data={m.data} ids={c.series} today={m.today} />,
           ])}
         />
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-neutral-400">
           Signal entre -1 (plaide pour une baisse des taux) et +1 (plaide pour une hausse).
         </p>
       </Card>

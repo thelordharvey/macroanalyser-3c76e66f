@@ -15,7 +15,7 @@ const BADGE: Record<Tone, string> = {
   good: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
   warn: "border-amber-400/40 bg-amber-400/10 text-amber-300",
   bad: "border-rose-400/40 bg-rose-400/10 text-rose-300",
-  off: "border-white/15 bg-white/5 text-slate-300",
+  off: "border-white/15 bg-white/5 text-neutral-300",
 };
 export const toneOfDir = (d: Dir | null): Tone =>
   d === null ? "off" : d > 0 ? "good" : d < 0 ? "bad" : "warn";
@@ -24,7 +24,7 @@ export const arrow = (d: Dir) => (d > 0 ? "▲ soutien" : d < 0 ? "▼ pression"
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold ${BADGE[tone]}`}
+      className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-bold ${BADGE[tone]}`}
     >
       {children}
     </span>
@@ -44,10 +44,10 @@ export function Card({
 }) {
   return (
     <section
-      className={`min-w-0 rounded-2xl border bg-white/5 p-4 sm:p-5 ${RING[tone]} ${className}`}
+      className={`min-w-0 rounded-2xl border bg-white/[0.03] p-4 sm:p-6 ${RING[tone]} ${className}`}
     >
       {title ? (
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+        <h2 className="mb-4 text-lg font-bold tracking-tight text-white">
           {title}
         </h2>
       ) : null}
@@ -58,8 +58,8 @@ export function Card({
 
 export function Plain({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-lg border border-sky-400/20 bg-sky-400/5 px-3 py-2 text-sm leading-relaxed text-slate-200">
-      <span className="font-bold text-sky-300">En clair : </span>
+    <p className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-2 text-sm leading-relaxed text-neutral-200">
+      <span className="font-bold text-primary">En clair : </span>
       {children}
     </p>
   );
@@ -68,7 +68,7 @@ export function Plain({ children }: { children: ReactNode }) {
 /** Origine vérifiable d'un chiffre : lien FRED, date d'observation, badge « Périmé ». */
 export function Source({ data, ids, today }: { data: Data; ids: SeriesId[]; today: string }) {
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral-400">
       {ids.map((id) => {
         const p = last(data[id] ?? []);
         const stale = p ? ageDays(p[0], today) > STALE_DAYS[CATALOG[id].freq] : false;
@@ -78,7 +78,7 @@ export function Source({ data, ids, today }: { data: Data; ids: SeriesId[]; toda
               href={fredUrl(id)}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-dotted underline-offset-2 hover:text-sky-300"
+              className="underline decoration-dotted underline-offset-2 hover:text-teal-300"
             >
               FRED {id}
             </a>
@@ -106,9 +106,9 @@ export function Stat({
 }) {
   return (
     <div className={`min-w-0 rounded-xl border bg-black/20 p-3 ${RING[tone]}`}>
-      <div className="text-[11px] uppercase tracking-wider text-slate-400">{label}</div>
+      <div className="text-[11px] uppercase tracking-wider text-neutral-400">{label}</div>
       <div className="mt-1 break-words text-xl font-bold">{value}</div>
-      {note ? <div className="mt-1 text-xs text-slate-300">{note}</div> : null}
+      {note ? <div className="mt-1 text-xs text-neutral-300">{note}</div> : null}
       {children ? <div className="mt-2">{children}</div> : null}
     </div>
   );
@@ -144,7 +144,7 @@ export function Gauge({
           />
         )}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] uppercase tracking-wider text-slate-400">
+      <div className="mt-1 flex justify-between text-[10px] uppercase tracking-wider text-neutral-400">
         <span>-100 {left}</span>
         <span>{right} +100</span>
       </div>
@@ -156,7 +156,7 @@ export function Table({ head, rows }: { head: ReactNode[]; rows: ReactNode[][] }
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[520px] text-left text-xs">
-        <thead className="uppercase tracking-wider text-slate-400">
+        <thead className="uppercase tracking-wider text-neutral-400">
           <tr>
             {head.map((h, i) => (
               <th key={i} className="py-2 pr-3 font-medium">

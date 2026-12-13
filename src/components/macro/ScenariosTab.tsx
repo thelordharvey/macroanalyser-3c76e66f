@@ -32,7 +32,7 @@ function Row({
   return (
     <label className={`block ${disabled ? "opacity-40" : ""}`}>
       <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-slate-300">{label}</span>
+        <span className="text-neutral-300">{label}</span>
         <span className="font-bold tabular-nums">{signed(value, digits, unit)}</span>
       </div>
       <input
@@ -43,7 +43,7 @@ function Row({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-1 w-full accent-sky-400"
+        className="mt-1 w-full accent-teal-400"
       />
     </label>
   );
@@ -134,7 +134,7 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
                 setPreset(p.id);
                 setShock({ ...NEUTRAL, ...p.shock });
               }}
-              className={`rounded-md border px-3 py-1.5 text-xs font-bold ${preset === p.id ? "border-primary bg-primary text-primary-foreground" : "border-white/15 text-slate-200 hover:border-primary"}`}
+              className={`rounded-md border px-3 py-1.5 text-xs font-bold ${preset === p.id ? "border-primary bg-primary text-primary-foreground" : "border-white/15 text-neutral-200 hover:border-primary"}`}
             >
               {p.label}
             </button>
@@ -144,13 +144,13 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
               setPreset(null);
               setShock(NEUTRAL);
             }}
-            className="rounded-md border border-white/15 px-3 py-1.5 text-xs text-slate-300 hover:border-primary"
+            className="rounded-md border border-white/15 px-3 py-1.5 text-xs text-neutral-300 hover:border-primary"
           >
             Réinitialiser
           </button>
         </div>
         {preset ? (
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-neutral-400">
             {PRESETS.find((p) => p.id === preset)?.hint}. Ordres de grandeur typiques : ajuste-les
             ci-dessous.
           </p>
@@ -161,7 +161,7 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
         <Table
           head={["", "Actuel (données réelles)", "Scénario (simulation)"]}
           rows={rows.map(([k, a, b]) => [
-            <span key="k" className="text-slate-300">
+            <span key="k" className="text-neutral-300">
               {k}
             </span>,
             a,
@@ -170,7 +170,7 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
             </span>,
           ])}
         />
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-neutral-400">
           {untouched
             ? "Aucun choc : les deux colonnes sont identiques."
             : changed.length
@@ -182,7 +182,7 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
       {grp(
         "Fed et taux",
         <>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-neutral-300">
             Fed funds, borne haute visée (%)
             <input
               type="number"
@@ -196,7 +196,7 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
               }
               className="mt-1 w-full rounded-md border border-white/15 bg-black/30 px-2 py-1.5 text-sm"
             />
-            <span className="mt-1 block text-[11px] text-slate-400">
+            <span className="mt-1 block text-[11px] text-neutral-400">
               Lu sur FRED : {upper && lower ? `${fmt(lower[1], 2)} % à ${fmt(upper[1], 2)} %` : "indisponible"}.
               Vide = valeur réelle. Mets 4,25 si FRED n'est pas encore à jour.
             </span>
@@ -219,12 +219,12 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
       )}
 
       <Card title="Prochaines publications simulées">
-        <label className="mb-3 flex items-center gap-2 text-xs text-slate-300">
+        <label className="mb-3 flex items-center gap-2 text-xs text-neutral-300">
           <input
             type="checkbox"
             checked={shock.prints}
             onChange={(e) => set({ prints: e.target.checked })}
-            className="accent-sky-400"
+            className="accent-teal-400"
           />
           Ajouter un mois hypothétique d'inflation et d'emploi
         </label>
@@ -234,14 +234,14 @@ export function ScenariosTab({ m, releases, cot }: { m: Model; releases: Release
           <Row label="Créations d'emplois" value={shock.payrolls} min={-200} max={400} step={5} unit=" k" disabled={!shock.prints} onChange={(v) => set({ payrolls: v })} />
           <Row label="Variation du chômage" value={shock.dUnrate} min={-0.5} max={0.8} step={0.1} unit=" pt" digits={1} disabled={!shock.prints} onChange={(v) => set({ dUnrate: v })} />
         </div>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-neutral-400">
           Ces mois sont ajoutés après la dernière publication réelle. Le CPI d'ensemble suit le CPI
           sous-jacent, et la règle de Sahm est approchée à partir du chômage.
         </p>
       </Card>
 
       <Card title="Limites">
-        <ul className="list-disc space-y-1 pl-5 text-xs text-slate-300">
+        <ul className="list-disc space-y-1 pl-5 text-xs text-neutral-300">
           <li>
             Le scénario est ajouté comme une séance (ou un mois) de plus : les calculs sur 20
             séances en tiennent compte, ce qui est une approximation.

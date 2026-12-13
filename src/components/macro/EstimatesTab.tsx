@@ -15,19 +15,19 @@ function EstimateCard({ f, m }: { f: Forecast; m: Model }) {
   return (
     <article className="min-w-0 rounded-xl border border-white/10 bg-black/20 p-4">
       <h3 className="text-sm font-bold">{f.label}</h3>
-      <div className="mt-3 text-[11px] uppercase tracking-wider text-slate-400">
+      <div className="mt-3 text-[11px] uppercase tracking-wider text-neutral-400">
         Chiffre publié · {f.weekly ? `semaine du ${frDate(f.lastDate)}` : month(f.lastDate)}
       </div>
       <div className="text-2xl font-bold">{show(f, f.lastValue)}</div>
       {f.lastYoY === null ? null : (
-        <div className="text-xs text-slate-300">Sur 12 mois : {fmt(f.lastYoY, 1, " %")}</div>
+        <div className="text-xs text-neutral-300">Sur 12 mois : {fmt(f.lastYoY, 1, " %")}</div>
       )}
       <Source data={m.data} ids={[f.series]} today={m.today} />
       <div className="mt-3">
         <Guess>
           {e ? (
             <>
-              <div className="mt-1 text-xs text-slate-300">
+              <div className="mt-1 text-xs text-neutral-300">
                 {f.weekly ? `Semaine du ${frDate(f.period)}` : month(f.period)}
                 {f.nextRelease ? ` · publication prévue le ${frDate(f.nextRelease)}` : ""}
               </div>
@@ -50,7 +50,7 @@ function EstimateCard({ f, m }: { f: Forecast; m: Model }) {
                   fiabilité {e.reliability}
                 </Badge>
               </div>
-              <details className="mt-2 text-xs text-slate-300">
+              <details className="mt-2 text-xs text-neutral-300">
                 <summary className="cursor-pointer">Vérifier la méthode</summary>
                 <p className="mt-1">
                   Méthode : {e.method}. Erreur moyenne sur {e.tests} essais passés :{" "}
@@ -59,7 +59,7 @@ function EstimateCard({ f, m }: { f: Forecast; m: Model }) {
                   10.
                 </p>
                 <table className="mt-2 w-full text-left">
-                  <thead className="text-slate-400">
+                  <thead className="text-neutral-400">
                     <tr>
                       <th>Période</th>
                       <th>Estimé</th>
@@ -120,7 +120,7 @@ function ManualSeries({ id, label, url }: { id: string; label: string; url: stri
   return (
     <article className="min-w-0 rounded-xl border border-white/10 bg-black/20 p-4">
       <h3 className="text-sm font-bold">{label}</h3>
-      <label className="mt-2 block text-xs text-slate-300">
+      <label className="mt-2 block text-xs text-neutral-300">
         Derniers chiffres publiés, du plus ancien au plus récent, séparés par un espace ou « ; » (6
         au minimum)
         <input
@@ -135,7 +135,7 @@ function ManualSeries({ id, label, url }: { id: string; label: string; url: stri
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1 block text-[11px] text-slate-400 underline"
+        className="mt-1 block text-[11px] text-neutral-400 underline"
       >
         Où trouver ces chiffres
       </a>
@@ -151,7 +151,7 @@ function ManualSeries({ id, label, url }: { id: string; label: string; url: stri
             <div className="text-xs">
               Fourchette : {fmt(e.value - e.range, 1)} à {fmt(e.value + e.range, 1)}
             </div>
-            <div className="mt-1 text-xs text-slate-300">
+            <div className="mt-1 text-xs text-neutral-300">
               Méthode : {e.method} · {e.tests} essais · fiabilité {e.reliability}
             </div>
           </Guess>
@@ -180,7 +180,7 @@ export function EstimatesTab({ m }: { m: Model }) {
           </a>
           ) : comparez les deux.
         </Plain>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-neutral-400">
           Ces suppositions n'entrent dans aucun score ni aucune décision. Les essais passés
           utilisent les données révisées et la meilleure des méthodes testées : l'erreur réelle sera
           souvent un peu plus grande.
@@ -211,13 +211,13 @@ export function EstimatesTab({ m }: { m: Model }) {
       </Card>
       <Card title="ISM Manufacturier et ISM Services">
         <IsmCards today={m.today} />
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-neutral-400">
           Indice principal uniquement. L'ISM n'est pas actualisé automatiquement et n'entre dans
           aucun score. La prévision des économistes se lit sur ForexFactory.
         </p>
       </Card>
       <Card title="PMI S&P Global et CESI : saisissez l'historique pour obtenir une estimation">
-        <p className="mb-3 text-xs text-slate-400">
+        <p className="mb-3 text-xs text-neutral-400">
           Ces indices appartiennent à des organismes privés et ne sont pas fournis automatiquement.
           Vos saisies restent dans ce navigateur.
         </p>

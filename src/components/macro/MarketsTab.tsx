@@ -56,8 +56,8 @@ function Manual({ today }: { today: string }) {
             placeholder="à saisir"
             className="mt-1 w-full rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-primary"
           />
-          <span className="mt-1 block text-slate-400">{hint}</span>
-          <span className="block text-slate-400">
+          <span className="mt-1 block text-neutral-400">{hint}</span>
+          <span className="block text-neutral-400">
             {v[k]?.value ? `Saisie manuelle du ${frDate(v[k].date)}` : "Non renseigné"}
           </span>
         </label>
@@ -83,7 +83,7 @@ export function MarketsTab({ m }: { m: Model }) {
           <span className="font-bold">Ce qui ferait changer : </span>
           {r.flip}
         </p>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-neutral-400">
           Données du score disponibles : {r.available} %.
         </p>
         <div className="mt-4">
@@ -100,7 +100,7 @@ export function MarketsTab({ m }: { m: Model }) {
             rows={r.components.map((x, i) => [
               x.label,
               x.raw,
-              <span className="text-slate-400">{r.weekAgo.components[i].raw}</span>,
+              <span className="text-neutral-400">{r.weekAgo.components[i].raw}</span>,
               x.contribution === null ? (
                 <Badge tone="off">exclu</Badge>
               ) : (
@@ -109,7 +109,7 @@ export function MarketsTab({ m }: { m: Model }) {
                 </Badge>
               ),
               `${x.weight} %`,
-              <span className="text-slate-400">{x.rule}</span>,
+              <span className="text-neutral-400">{x.rule}</span>,
               <Source data={m.data} ids={x.series} today={m.today} />,
             ])}
           />
@@ -124,7 +124,7 @@ export function MarketsTab({ m }: { m: Model }) {
           refs={[30, 0, -30]}
           domain={[-100, 100]}
         />
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-neutral-400">
           Recalculé avec les données actuelles de FRED (certaines ont été révisées depuis) et les
           délais de publication approximatifs.
         </p>
@@ -153,7 +153,7 @@ export function MarketsTab({ m }: { m: Model }) {
               <tr>
                 <th />
                 {c.labels.map((l) => (
-                  <th key={l} className="px-1 py-2 font-medium text-slate-400">
+                  <th key={l} className="px-1 py-2 font-medium text-neutral-400">
                     {l}
                   </th>
                 ))}
@@ -162,7 +162,7 @@ export function MarketsTab({ m }: { m: Model }) {
             <tbody>
               {c.matrix.map((row, i) => (
                 <tr key={c.labels[i]}>
-                  <th className="py-2 pr-2 text-left font-medium text-slate-400">{c.labels[i]}</th>
+                  <th className="py-2 pr-2 text-left font-medium text-neutral-400">{c.labels[i]}</th>
                   {row.map((v, j) => (
                     <td
                       key={j}
@@ -177,7 +177,7 @@ export function MarketsTab({ m }: { m: Model }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-neutral-400">
           Du {frDate(c.from)} au {frDate(c.to)}. +1 : même sens ; -1 : sens opposés ; 0 : aucun
           lien. Une corrélation n'est pas une cause.
         </p>
@@ -217,7 +217,7 @@ export function MarketsTab({ m }: { m: Model }) {
               {m.cot.bitcoin.reading}
             </p>
             <a
-              className="text-[11px] text-slate-400 underline"
+              className="text-[11px] text-neutral-400 underline"
               href="https://publicreporting.cftc.gov/"
               target="_blank"
               rel="noopener noreferrer"
@@ -249,7 +249,7 @@ export function MarketsTab({ m }: { m: Model }) {
             ];
           })}
         />
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-neutral-400">
           Relevé à la main le {frDate(ISM_CHECKED)}. Au-dessus de 50 : activité en hausse.
         </p>
       </Card>

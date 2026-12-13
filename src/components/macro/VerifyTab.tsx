@@ -4,7 +4,7 @@ import { ageDays, fmt, frDate, last } from "@/lib/macro/series";
 import { RISK_DEFS } from "@/lib/macro/risk";
 import type { Model } from "./model";
 
-const link = "underline decoration-dotted underline-offset-2 hover:text-sky-300";
+const link = "underline decoration-dotted underline-offset-2 hover:text-teal-300";
 
 export function VerifyTab({ m, errors }: { m: Model; errors: Record<string, string> }) {
   return (
@@ -23,7 +23,7 @@ export function VerifyTab({ m, errors }: { m: Model; errors: Record<string, stri
             .
           </li>
         </ol>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-neutral-400">
           Les données sont relues au plus toutes les 15 minutes. La plupart sont quotidiennes
           (publiées avec un jour de retard ou plus), hebdomadaires ou mensuelles : ce site n'est pas
           un flux en temps réel.
@@ -108,7 +108,7 @@ export function VerifyTab({ m, errors }: { m: Model; errors: Record<string, stri
             ];
           })}
         />
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-neutral-400">
           This product uses the FRED® API but is not endorsed or certified by the Federal Reserve
           Bank of St. Louis. Les écarts de crédit ICE BofA sont limités à trois ans d'historique sur
           FRED.

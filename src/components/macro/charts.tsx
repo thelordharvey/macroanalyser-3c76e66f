@@ -14,21 +14,21 @@ import {
 import { fmt, frDate } from "@/lib/macro/series";
 
 /* Palette validée sur fond sombre (bleu, orange, turquoise). */
-const COLORS = ["#338ced", "#e76624", "#00a888"];
+const COLORS = ["#2fb585", "#e8eeec", "#8fa3a0"];
 const axis = {
-  stroke: "#64748b",
-  tick: { fill: "#94a3b8", fontSize: 10 },
+  stroke: "#5d706c",
+  tick: { fill: "#8fa3a0", fontSize: 10 },
   tickLine: false,
 } as const;
 const tip = {
   contentStyle: {
-    background: "#0d1120",
+    background: "#06140f",
     border: "1px solid rgba(255,255,255,0.15)",
     borderRadius: 8,
     fontSize: 12,
   },
-  labelStyle: { color: "#e2e8f0" },
-  itemStyle: { color: "#e2e8f0" },
+  labelStyle: { color: "#e8eeec" },
+  itemStyle: { color: "#e8eeec" },
 } as const;
 const short = (d: string) => (d.length === 10 ? `${d.slice(5, 7)}/${d.slice(2, 4)}` : d);
 
@@ -68,7 +68,7 @@ export function Lines({
           />
           {series.length > 1 ? <Legend wrapperStyle={{ fontSize: 11 }} /> : null}
           {refs.map((r) => (
-            <ReferenceLine key={r} y={r} stroke="#94a3b8" strokeDasharray="4 4" />
+            <ReferenceLine key={r} y={r} stroke="#8fa3a0" strokeDasharray="4 4" />
           ))}
           {series.map((s, i) => (
             <Line

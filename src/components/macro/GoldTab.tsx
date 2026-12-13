@@ -40,7 +40,7 @@ export function GoldTab({ m }: { m: Model }) {
               </Badge>
             ),
             `${d.weight} %`,
-            <span className="text-slate-400">{d.rule}</span>,
+            <span className="text-neutral-400">{d.rule}</span>,
             frDate(d.date),
           ])}
         />
@@ -48,12 +48,12 @@ export function GoldTab({ m }: { m: Model }) {
           <Source data={m.data} ids={["DFII10", "DTWEXBGS", "VIXCLS"]} today={m.today} />
         </div>
         {rule.r !== null ? (
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-neutral-400">
             Contrôle lié : corrélation taux réel / dollar sur 60 séances {fmt(rule.r, 2)} (
             {rule.status.toLowerCase()}).
           </p>
         ) : null}
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-neutral-400">
           Le prix de l'or n'est pas disponible dans les sources de calcul : il n'entre pas dans ce
           score. Vérifiez-le sur le graphique.
         </p>
@@ -83,7 +83,7 @@ export function GoldTab({ m }: { m: Model }) {
             <p className="my-3 text-sm">{c.reading}</p>
             <Bars data={c.history} x="date" dataKey="net" label="Position nette" />
             <a
-              className="text-[11px] text-slate-400 underline"
+              className="text-[11px] text-neutral-400 underline"
               href="https://publicreporting.cftc.gov/"
               target="_blank"
               rel="noopener noreferrer"
