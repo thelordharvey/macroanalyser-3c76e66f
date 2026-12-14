@@ -16,6 +16,7 @@ import { VerifyTab } from "@/components/macro/VerifyTab";
 import { EstimatesTab } from "@/components/macro/EstimatesTab";
 import { ScenariosTab } from "@/components/macro/ScenariosTab";
 import { NewsTab } from "@/components/macro/NewsTab";
+import { SquawkTV } from "@/components/macro/SquawkTV";
 import { Badge, Card } from "@/components/macro/ui";
 
 export const Route = createFileRoute("/")({ component: Dashboard });
@@ -38,6 +39,7 @@ const REFRESH = 15 * 60 * 1000;
 
 function Dashboard() {
   const [tab, setTab] = useState<Tab>("decision");
+  const [tv, setTv] = useState(false);
   useEffect(() => {
     const read = () => {
       const h = window.location.hash.slice(1);
@@ -115,10 +117,10 @@ function Dashboard() {
               </span>
             ) : null}
             <button
-              onClick={() => go("terminal")}
+              onClick={() => setTv(true)}
               className="rounded-lg bg-primary px-3 py-1 text-xs font-extrabold tracking-wide text-primary-foreground"
             >
-              ▶ SQUAWK · TERMINAL
+              ▶ SQUAWK TV
             </button>
             <button
               onClick={() => {
@@ -148,7 +150,7 @@ function Dashboard() {
         </nav>
 
         <div hidden={tab !== "terminal"}>
-          <NewsTab data={model?.data} />
+          <NewsTab data={model?.data} onSquawk={() => setTv(true)} />
         </div>
         {tab === "terminal" ? null : model ? (
           <>
@@ -187,9 +189,10 @@ function Dashboard() {
         )}
 
         <footer className="mt-10 border-t border-white/10 pt-4 text-xs text-neutral-400">
-          Usage éducatif · pas un conseil financier · sources : FRED, CFTC, Réserve fédérale, BBC, GDELT
+          Usage éducatif · pas un conseil financier · sources : FRED, CFTC, Réserve fédérale, Bloomberg, CNN, BBC, CNBC, GDELT
         </footer>
       </div>
+      <SquawkTV open={tv} onClose={() => setTv(false)} />
     </main>
   );
 }

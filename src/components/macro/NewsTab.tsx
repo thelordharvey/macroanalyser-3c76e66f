@@ -102,7 +102,6 @@ function Tape({ data, items }: { data?: Data; items: NewsItem[] }) {
   );
 }
 
-const FR_HINT = /\b(le|la|les|des|du|une|un|et|est|pour|sur|dans|aux|après|avec|chez|taux|états-unis|chine)\b/i;
 const CMD_HELP =
   "Codes : FED · INFLATION · EMPLOI · CHINE · GEO · MARCHES · TOUT · US · FORT · EN · FR · SQUAWK · ou tapez un mot à chercher";
 
@@ -118,7 +117,7 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-export function NewsTab({ data }: { data?: Data }) {
+export function NewsTab({ data, onSquawk }: { data?: Data; onSquawk: () => void }) {
   const getNews = useServerFn(fetchNews);
   const [lang, setLang] = useState<"en" | "fr">("en");
   const [cat, setCat] = useState<NewsCat | "all">("all");
@@ -127,94 +126,6 @@ export function NewsTab({ data }: { data?: Data }) {
   const [search, setSearch] = useState("");
   const [cmd, setCmd] = useState("");
   const [note, setNote] = useState<string | null>(null);
-  // Squawk : lecture vocale des titres qui tombent (voix du navigateur, aucun service externe)
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
-  const [squawk, setSquawk] = useState(false);
-  const [minImpact, setMinImpact] = useState<2 | 3>(2);
-  const [volume, setVolume] = useState(0.9);
-  const [speaking, setSpeaking] = useState<string | null>(null);
-  const sq = useRef({ on: false, min: 2, vol: 0.9 });
-  sq.current = { on: squawk, min: minImpact, vol: volume };
-  const queue = useRef<NewsItem[]>([]);
-  const busy = useRef(false);
-  const audioCtx = useRef<AudioContext | null>(null);
-
-  const beep = useCallback(() => {
-    try {
-      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      audioCtx.current ??= new Ctx();
-      const c = audioCtx.current;
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.frequency.value = 880;
-      g.gain.value = 0.05 * sq.current.vol;
-      o.connect(g).connect(c.destination);
-      o.start();
-      o.stop(c.currentTime + 0.12);
-    } catch {
-      /* son indisponible : on lit quand même */
-    }
-  }, []);
-  const next = useCallback(() => {
-    if (!canSpeak || busy.current) return;
-    const it = queue.current.shift();
-    if (!it) {
-      setSpeaking(null);
-      return;
-    }
-    busy.current = true;
-    beep();
-    const label = CAT_LABEL[it.cat].toLowerCase();
-    const u = new SpeechSynthesisUtterance(`${label}. ${it.title}`);
-    u.lang = FR_HINT.test(it.title) && !/\b(the|of|and|as|to|in)\b/i.test(it.title) ? "fr-FR" : "en-US";
-    u.volume = sq.current.vol;
-    u.rate = 1.05;
-    const done = () => {
-      busy.current = false;
-      next();
-    };
-    u.onend = done;
-    u.onerror = done;
-    setSpeaking(it.title);
-    window.setTimeout(() => window.speechSynthesis.speak(u), 180);
-  }, [canSpeak, beep]);
-  const enqueue = useCallback(
-    (list: NewsItem[]) => {
-      if (!sq.current.on || !canSpeak) return;
-      const pick = list.filter((i) => i.impact >= sq.current.min).sort((a, b) => a.ts - b.ts);
-      queue.current.push(...pick);
-      if (queue.current.length > 5) queue.current.splice(0, queue.current.length - 5);
-      next();
-    },
-    [canSpeak, next],
-  );
-  const toggleSquawk = (on: boolean) => {
-    if (!canSpeak) return;
-    setSquawk(on);
-    sq.current.on = on;
-    queue.current = [];
-    busy.current = false;
-    window.speechSynthesis.cancel();
-    setSpeaking(null);
-    if (on) {
-      const u = new SpeechSynthesisUtterance("Squawk activé");
-      u.lang = "fr-FR";
-      u.volume = volume;
-      window.speechSynthesis.speak(u);
-      // On lit tout de suite les derniers titres importants pour que le squawk parle dès l'activation.
-      const all = q.data?.items ?? [];
-      const recent = all.filter((i) => i.impact >= minImpact).slice(0, 3);
-      const latest = (recent.length ? recent : all.slice(0, 3)).slice().reverse();
-      queue.current.push(...latest);
-      next();
-    }
-  };
-  useEffect(
-    () => () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-    },
-    [],
-  );
   const q = useQuery<NewsResult>({
     queryKey: ["news", lang],
     queryFn: () => getNews({ data: { lang } }) as Promise<NewsResult>,
@@ -236,10 +147,9 @@ export function NewsTab({ data }: { data?: Data }) {
     if (known.current) {
       const prev = known.current;
       setFresh(new Set([...ids].filter((i) => !prev.has(i))));
-      enqueue(q.data.items.filter((i) => !prev.has(i.id)));
     }
     known.current = ids;
-  }, [q.data, enqueue]);
+  }, [q.data]);
 
   const items = useMemo(() => {
     const all = q.data?.items ?? [];
@@ -283,9 +193,8 @@ export function NewsTab({ data }: { data?: Data }) {
       high: () => setStrong(true),
       en: () => setLang("en"),
       fr: () => setLang("fr"),
-      squawk: () => toggleSquawk(!squawk),
-      "squawk on": () => toggleSquawk(true),
-      "squawk off": () => toggleSquawk(false),
+      squawk: () => onSquawk(),
+      tv: () => onSquawk(),
     };
     if (c === "aide" || c === "help" || c === "?") setNote(CMD_HELP);
     else if (map[c]) {
@@ -383,58 +292,17 @@ export function NewsTab({ data }: { data?: Data }) {
         </button>
       ) : null}
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={() => toggleSquawk(!squawk)}
-            disabled={!canSpeak}
-            aria-pressed={squawk}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-extrabold tracking-wide transition-colors ${squawk ? "bg-rose-500 text-white" : "bg-primary text-primary-foreground"} disabled:opacity-40`}
-          >
-            <span aria-hidden="true">{squawk ? "■" : "▶"}</span>
-            SQUAWK {squawk ? "ACTIF" : "COUPÉ"}
-          </button>
-          <span className="text-xs text-neutral-400">Lire à voix haute</span>
-          <Pill on={minImpact === 3} onClick={() => setMinImpact(3)}>Fort seulement</Pill>
-          <Pill on={minImpact === 2} onClick={() => setMinImpact(2)}>Moyen et fort</Pill>
-          <label className="flex items-center gap-2 text-xs text-neutral-400">
-            Volume
-            <input
-              type="range"
-              min={0.2}
-              max={1}
-              step={0.1}
-              value={volume}
-              onChange={(e) => setVolume(+e.target.value)}
-              className="accent-teal-400"
-            />
-          </label>
-        </div>
-        {squawk ? (
-          <div className="mt-3 flex items-center gap-3 rounded-lg border border-primary/30 bg-black/40 px-3 py-2 text-sm">
-            <span className="flex h-4 items-end gap-0.5" aria-hidden="true">
-              {[0, 1, 2, 3].map((n) => (
-                <span
-                  key={n}
-                  className="w-1 origin-bottom rounded-sm bg-primary"
-                  style={{
-                    height: 16,
-                    animation: speaking ? `eq ${0.6 + n * 0.15}s ease-in-out infinite` : undefined,
-                    transform: speaking ? undefined : "scaleY(0.3)",
-                  }}
-                />
-              ))}
-            </span>
-            <span className="truncate text-neutral-200">
-              {speaking ?? "En écoute : les nouveaux titres forts seront lus dès leur arrivée."}
-            </span>
-          </div>
-        ) : null}
-        <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">
-          {canSpeak
-            ? "La voix vient de votre navigateur (aucun service externe). Gardez cet onglet ouvert : le navigateur coupe le son d'un onglet fermé ou en veille. Seuls les nouveaux titres sont lus, pas ceux déjà affichés."
-            : "Votre navigateur ne sait pas lire à voix haute."}
-        </p>
+      <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <button
+          onClick={onSquawk}
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-extrabold tracking-wide text-primary-foreground"
+        >
+          <span aria-hidden="true">▶</span>
+          SQUAWK TV EN DIRECT
+        </button>
+        <span className="text-xs text-neutral-400">
+          Journal télévisé en direct (Bloomberg, Sky News, Al Jazeera, France 24, DW…) : lecteur flottant en bas à droite.
+        </span>
       </section>
 
       <div className="flex flex-wrap items-center gap-2">

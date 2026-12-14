@@ -1,0 +1,126 @@
+import { useState } from "react";
+
+// Squawk télé : flux d'information en direct publiés par les chaînes elles-mêmes sur YouTube.
+// Rien n'est copié ni enregistré : on affiche leur lecteur officiel.
+type Ch = { id: string; name: string; yt: string; note?: string };
+const CHANNELS: Ch[] = [
+  { id: "bloomberg", name: "Bloomberg TV", yt: "UCIALMKvObZNtJ6AmdCLP7Lg", note: "marchés / finance" },
+  { id: "cnbc", name: "CNBC", yt: "UCrp_UI8XtuYfpiqluWLD1Lw", note: "marchés US" },
+  { id: "yahoo", name: "Yahoo Finance", yt: "UCEAZeUIeJs0IjQiqTCdVSIg", note: "marchés US" },
+  { id: "bbc", name: "BBC News", yt: "UC16niRr50-MSBwiO3YDb3RA", note: "selon le pays" },
+  { id: "sky", name: "Sky News", yt: "UCoMdktPbSTixAyNGwb-UYkQ" },
+  { id: "aje", name: "Al Jazeera EN", yt: "UCNye-wNBqNL5ZzHSJj3l8Bg" },
+  { id: "f24en", name: "France 24 EN", yt: "UCQfwfsi5VrQ8yKZ-UWmAEFg" },
+  { id: "f24fr", name: "France 24 FR", yt: "UCCCPCZNChQdGa9EkATeye4g" },
+  { id: "dw", name: "DW News", yt: "UCknLrEdhRCp1aegoMqRaCZg" },
+];
+
+function videoId(input: string): string | null {
+  const t = input.trim();
+  if (/^[\w-]{11}$/.test(t)) return t;
+  const m = t.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [src, setSrc] = useState<string | null>(null); // embed URL (monté seulement après un clic : le son est alors autorisé)
+  const [current, setCurrent] = useState<Ch | null>(null);
+  const [custom, setCustom] = useState("");
+  const [bad, setBad] = useState(false);
+  const [min, setMin] = useState(false);
+
+  const play = (c: Ch) => {
+    setCurrent(c);
+    setBad(false);
+    setSrc(`https://www.youtube-nocookie.com/embed/live_stream?channel=${c.yt}&autoplay=1&rel=0`);
+  };
+  const playCustom = () => {
+    const v = videoId(custom);
+    if (!v) {
+      setBad(true);
+      return;
+    }
+    setBad(false);
+    setCurrent({ id: "custom", name: "Lien perso", yt: "" });
+    setSrc(`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`);
+  };
+
+  // Le lecteur reste monté (juste masqué) pour que le son continue quand on change d'onglet.
+  return (
+    <div
+      className="fixed bottom-3 right-3 z-50 w-[min(92vw,22rem)] overflow-hidden rounded-2xl border border-primary/40 bg-[#06140f] shadow-2xl"
+      style={{ display: open || src ? undefined : "none", visibility: open ? "visible" : "hidden", height: open ? undefined : 0, border: open ? undefined : 0 }}
+      aria-hidden={!open}
+    >
+      <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
+        <span className="rounded bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">LIVE</span>
+        <span className="truncate text-xs font-bold text-white">{current ? current.name : "Squawk TV"}</span>
+        <button onClick={() => setMin(!min)} className="ml-auto text-xs text-neutral-300 hover:text-white" aria-label={min ? "Agrandir" : "Réduire"}>
+          {min ? "▲" : "▼"}
+        </button>
+        <button onClick={onClose} className="text-xs text-neutral-300 hover:text-white" aria-label="Masquer le lecteur (le son continue)">
+          ✕
+        </button>
+      </div>
+      {src ? (
+        <div className={min ? "h-px overflow-hidden" : ""}>
+          <iframe
+            key={src}
+            src={src}
+            title={current?.name ?? "Squawk TV"}
+            className="aspect-video w-full"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+      ) : null}
+      <div className={min ? "hidden" : "space-y-2 p-3"}>
+        <div className="flex flex-wrap gap-1.5">
+          {CHANNELS.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => play(c)}
+              title={c.note}
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold ${current?.id === c.id ? "bg-primary text-primary-foreground" : "border border-white/15 text-neutral-200 hover:bg-white/10"}`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+        {current && current.yt ? (
+          <p className="text-[11px] leading-relaxed text-neutral-400">
+            Pas d'image ou « indisponible » ? La chaîne n'est peut-être pas en direct, ou bloquée dans votre pays.{" "}
+            <a
+              className="text-primary underline"
+              href={`https://www.youtube.com/channel/${current.yt}/live`}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Ouvrir sur YouTube
+            </a>
+          </p>
+        ) : !current ? (
+          <p className="text-[11px] text-neutral-400">Choisissez une chaîne : le direct démarre avec le son.</p>
+        ) : null}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            playCustom();
+          }}
+          className="flex gap-1.5"
+        >
+          <input
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+            placeholder="Coller un lien YouTube live"
+            aria-label="Lien YouTube"
+            className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/40 px-2 py-1 text-xs text-white placeholder:text-neutral-500"
+          />
+          <button className="rounded-lg border border-white/15 px-2 py-1 text-xs font-bold text-neutral-200 hover:bg-white/10">OK</button>
+        </form>
+        {bad ? <p className="text-[11px] text-rose-300">Lien non reconnu.</p> : null}
+      </div>
+    </div>
+  );
+}
