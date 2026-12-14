@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Squawk télé : flux d'information en direct publiés par les chaînes elles-mêmes sur YouTube.
 // Rien n'est copié ni enregistré : on affiche leur lecteur officiel.
@@ -44,6 +44,12 @@ export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void
     setCurrent({ id: "custom", name: "Lien perso", yt: "" });
     setSrc(`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`);
   };
+
+  // À l'ouverture (clic de l'utilisateur), Bloomberg TV démarre tout de suite.
+  useEffect(() => {
+    if (open && !src) play(CHANNELS[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   // Le lecteur reste monté (juste masqué) pour que le son continue quand on change d'onglet.
   return (
@@ -99,6 +105,14 @@ export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void
             >
               Ouvrir sur YouTube
             </a>
+            {current.id === "bloomberg" ? (
+              <>
+                {" "}·{" "}
+                <a className="text-primary underline" href="https://www.bloomberg.com/live" target="_blank" rel="noreferrer noopener">
+                  bloomberg.com/live
+                </a>
+              </>
+            ) : null}
           </p>
         ) : !current ? (
           <p className="text-[11px] text-neutral-400">Choisissez une chaîne : le direct démarre avec le son.</p>
