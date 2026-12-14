@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { fetchApVideos } from "@/lib/macro.functions";
+import type { YtVideo } from "@/lib/macro/videos.server";
 
 // Squawk télé : flux d'information en direct publiés par les chaînes elles-mêmes sur YouTube.
 // Rien n'est copié ni enregistré : on affiche leur lecteur officiel.
@@ -30,7 +33,35 @@ export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void
   const [bad, setBad] = useState(false);
   const [min, setMin] = useState(false);
 
+  const getAp = useServerFn(fetchApVideos);
+  const [apList, setApList] = useState<YtVideo[] | null>(null);
+  const [apErr, setApErr] = useState<string | null>(null);
+  const playVideo = (c: Ch, v: string) => {
+    setCurrent(c);
+    setBad(false);
+    setSrc(`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`);
+  };
+  const playAp = async (c: Ch) => {
+    setCurrent(c);
+    setApErr(null);
+    try {
+      const r = (await getAp()) as { videos: YtVideo[]; error?: string };
+      if (!r.videos.length) throw new Error(r.error ?? "aucune vidéo");
+      setApList(r.videos);
+      // direct annoncé en priorité, sinon la vidéo la plus récente
+      playVideo(c, (r.videos.find((v) => v.live) ?? r.videos[0]).id);
+    } catch (e) {
+      setApList(null);
+      setApErr(e instanceof Error ? e.message : String(e));
+    }
+  };
   const play = (c: Ch) => {
+    if (c.id === "ap") {
+      void playAp(c);
+      return;
+    }
+    setApList(null);
+    setApErr(null);
     setCurrent(c);
     setBad(false);
     setSrc(`https://www.youtube-nocookie.com/embed/live_stream?channel=${c.yt}&autoplay=1&rel=0`);
@@ -95,7 +126,33 @@ export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void
             </button>
           ))}
         </div>
-        {current && current.yt ? (
+        {current?.id === "ap" ? (
+          <div className="space-y-1">
+            {apErr ? (
+              <p className="text-[11px] text-rose-300">
+                Flux AP indisponible ({apErr}).{" "}
+                <a className="text-primary underline" href="https://www.youtube.com/@AssociatedPress/streams" target="_blank" rel="noreferrer noopener">
+                  Ouvrir les directs AP
+                </a>{" "}
+                puis collez le lien ci-dessous.
+              </p>
+            ) : null}
+            {apList?.map((v) => (
+              <button
+                key={v.id}
+                onClick={() => playVideo(current, v.id)}
+                className="block w-full truncate rounded-md border border-white/10 px-2 py-1 text-left text-[11px] text-neutral-200 hover:bg-white/10"
+                title={v.title}
+              >
+                {v.live ? "● " : ""}
+                {v.title}
+              </button>
+            ))}
+            <p className="text-[11px] text-neutral-500">
+              Dernières vidéos de l'AP (direct FOMC en tête s'il est annoncé).
+            </p>
+          </div>
+        ) : current && current.yt ? (
           <p className="text-[11px] leading-relaxed text-neutral-400">
             Pas d'image ou « indisponible » ? La chaîne n'est peut-être pas en direct, ou bloquée dans votre pays.{" "}
             <a
