@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 type Ch = { id: string; name: string; yt: string; note?: string };
 const CHANNELS: Ch[] = [
   { id: "bloomberg", name: "Bloomberg TV", yt: "UCIALMKvObZNtJ6AmdCLP7Lg", note: "marchés / finance" },
+  { id: "ap", name: "AP News", yt: "UC52X5wxOL_s5yw0dQk7NtgA", note: "Associated Press : conférences de presse de la Fed (FOMC) et direct d'actualité" },
   { id: "cnbc", name: "CNBC", yt: "UCrp_UI8XtuYfpiqluWLD1Lw", note: "marchés US" },
   { id: "yahoo", name: "Yahoo Finance", yt: "UCEAZeUIeJs0IjQiqTCdVSIg", note: "marchés US" },
   { id: "bbc", name: "BBC News", yt: "UC16niRr50-MSBwiO3YDb3RA", note: "selon le pays" },
@@ -105,6 +106,9 @@ export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void
             >
               Ouvrir sur YouTube
             </a>
+            {current.id === "ap" ? (
+              <> Pendant un FOMC, si le direct n'est pas sur la chaîne, collez le lien de la conférence de presse dans le champ ci-dessous.</>
+            ) : null}
             {current.id === "bloomberg" ? (
               <>
                 {" "}·{" "}
