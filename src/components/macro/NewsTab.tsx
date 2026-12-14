@@ -130,10 +130,10 @@ export function NewsTab({ data }: { data?: Data }) {
   // Squawk : lecture vocale des titres qui tombent (voix du navigateur, aucun service externe)
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
   const [squawk, setSquawk] = useState(false);
-  const [minImpact, setMinImpact] = useState<2 | 3>(3);
+  const [minImpact, setMinImpact] = useState<2 | 3>(2);
   const [volume, setVolume] = useState(0.9);
   const [speaking, setSpeaking] = useState<string | null>(null);
-  const sq = useRef({ on: false, min: 3, vol: 0.9 });
+  const sq = useRef({ on: false, min: 2, vol: 0.9 });
   sq.current = { on: squawk, min: minImpact, vol: volume };
   const queue = useRef<NewsItem[]>([]);
   const busy = useRef(false);
@@ -201,6 +201,12 @@ export function NewsTab({ data }: { data?: Data }) {
       u.lang = "fr-FR";
       u.volume = volume;
       window.speechSynthesis.speak(u);
+      // On lit tout de suite les derniers titres importants pour que le squawk parle dès l'activation.
+      const all = q.data?.items ?? [];
+      const recent = all.filter((i) => i.impact >= minImpact).slice(0, 3);
+      const latest = (recent.length ? recent : all.slice(0, 3)).slice().reverse();
+      queue.current.push(...latest);
+      next();
     }
   };
   useEffect(

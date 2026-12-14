@@ -1,5 +1,5 @@
 // Flux d'actualités pour le terminal : lus côté serveur, jamais inventés.
-// Sources : Réserve fédérale (RSS officiel), BBC (RSS), GDELT (index d'articles de presse mondial).
+// Sources : Réserve fédérale, Bloomberg, CNN, BBC, CNBC, MarketWatch, Yahoo Finance (flux RSS publics : titres + lien), GDELT (index d'articles de presse mondial).
 // Chaque source qui échoue est signalée telle quelle ; aucune valeur de remplacement.
 
 export type NewsLang = "en" | "fr";
@@ -127,7 +127,7 @@ export function classify(r: Raw): NewsItem | null {
   const text = `${r.title} ${r.hint ?? ""}`;
   const rule = RULES.find((x) => x.re.test(text));
   if (!rule) return null;
-  if (!RELEVANT.test(text) && rule.cat !== "fed" && rule.cat !== "geo") return null;
+  if (!RELEVANT.test(text) && rule.cat !== "fed" && rule.cat !== "geo" && rule.cat !== "marches") return null;
   let impact = rule.base as number;
   if (BOOST.test(r.title)) impact += 1;
   if (rule.cat === "marches" && !BOOST.test(r.title)) impact = 1;
@@ -167,38 +167,58 @@ export async function loadNews(lang: NewsLang): Promise<NewsResult> {
   const sources: NewsResult["sources"] = [];
   const raw: Raw[] = [];
 
-  const rss: [string, string][] = [
-    ["Réserve fédérale · communiqués", "https://www.federalreserve.gov/feeds/press_all.xml"],
-    ["Réserve fédérale · discours", "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml"],
-    ["BBC · économie", "https://feeds.bbci.co.uk/news/business/rss.xml"],
-    ["BBC · monde", "https://feeds.bbci.co.uk/news/world/rss.xml"],
+  const gn = (q: string) =>
+    `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:2d")}&hl=en-US&gl=US&ceid=US:en`;
+  // [nom affiché, URL, domaine/source, titre à nettoyer ("- Bloomberg")]
+  const rss: [string, string, string][] = [
+    ["Réserve fédérale · communiqués", "https://www.federalreserve.gov/feeds/press_all.xml", "federalreserve.gov"],
+    ["Réserve fédérale · discours", "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml", "federalreserve.gov"],
+    ["Bloomberg · marchés", "https://feeds.bloomberg.com/markets/news.rss", "bloomberg.com"],
+    ["Bloomberg · économie", "https://feeds.bloomberg.com/economics/news.rss", "bloomberg.com"],
+    ["Bloomberg · politique", "https://feeds.bloomberg.com/politics/news.rss", "bloomberg.com"],
+    ["Bloomberg · via Google News", gn("site:bloomberg.com (Fed OR China OR tariffs OR Treasury OR inflation OR oil OR markets)"), "bloomberg.com"],
+    ["CNN · économie", "http://rss.cnn.com/rss/money_news_economy.rss", "cnn.com"],
+    ["CNN · marchés", "http://rss.cnn.com/rss/money_markets.rss", "cnn.com"],
+    ["CNN · via Google News", gn("site:cnn.com (Fed OR China OR tariffs OR economy OR markets OR Iran OR oil)"), "cnn.com"],
+    ["BBC · économie", "https://feeds.bbci.co.uk/news/business/rss.xml", "bbc.com"],
+    ["BBC · monde", "https://feeds.bbci.co.uk/news/world/rss.xml", "bbc.com"],
+    ["CNBC · économie", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258", "cnbc.com"],
+    ["CNBC · finance", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", "cnbc.com"],
+    ["MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories", "marketwatch.com"],
+    ["Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "finance.yahoo.com"],
   ];
-  await Promise.all(
-    rss.map(async ([name, url]) => {
+  const rssJob = Promise.all(
+    rss.map(async ([name, url, dom]) => {
       try {
-        const items = parseRss(await get(url), name.startsWith("Réserve") ? "federalreserve.gov" : "bbc.com");
+        const items = parseRss(await get(url, 10000), dom).map((x) => ({
+          ...x,
+          title: x.title.replace(/\s+[-–|]\s+(Bloomberg(\.com)?|CNN( Business)?|CNBC|BBC News)$/i, ""),
+        }));
         raw.push(...items);
-        sources.push({ name, ok: true, count: items.length });
+        sources.push({ name, ok: items.length > 0, count: items.length, error: items.length ? undefined : "flux vide" });
       } catch (e) {
         sources.push({ name, ok: false, count: 0, error: e instanceof Error ? e.message : String(e) });
       }
     }),
   );
 
-  // GDELT limite à ~1 requête / 5 s : on les espace.
-  for (const [i, q] of QUERIES[lang].entries()) {
-    const name = `GDELT · requête ${i + 1}`;
-    try {
-      const wait = lastGdelt + 5200 - Date.now();
-      if (wait > 0) await sleep(wait);
-      lastGdelt = Date.now();
-      const items = parseGdelt(await get(gdelt(q, lang), 12000));
-      raw.push(...items);
-      sources.push({ name, ok: true, count: items.length });
-    } catch (e) {
-      sources.push({ name, ok: false, count: 0, error: e instanceof Error ? e.message : String(e) });
+  // GDELT limite à ~1 requête / 5 s : on les espace, en parallèle des flux RSS.
+  const gdeltJob = (async () => {
+    for (const [i, q] of QUERIES[lang].entries()) {
+      const name = `GDELT · requête ${i + 1}`;
+      try {
+        const wait = lastGdelt + 5200 - Date.now();
+        if (wait > 0) await sleep(wait);
+        lastGdelt = Date.now();
+        const items = parseGdelt(await get(gdelt(q, lang), 12000));
+        raw.push(...items);
+        sources.push({ name, ok: true, count: items.length });
+      } catch (e) {
+        sources.push({ name, ok: false, count: 0, error: e instanceof Error ? e.message : String(e) });
+      }
     }
-  }
+  })();
+  await Promise.all([rssJob, gdeltJob]);
 
   const seen = new Set<string>();
   const items: NewsItem[] = [];
