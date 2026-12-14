@@ -142,7 +142,7 @@ function Dashboard() {
         </nav>
 
         {tab === "terminal" ? (
-          <NewsTab />
+          <NewsTab data={model?.data} />
         ) : model ? (
           <>
             {tab === "decision" && <DecisionTab m={model} go={go} />}

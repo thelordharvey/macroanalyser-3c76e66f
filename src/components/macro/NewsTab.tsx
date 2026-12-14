@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { fetchNews } from "@/lib/macro.functions";
 import type { NewsCat, NewsItem, NewsResult } from "@/lib/macro/news.server";
 import { Badge } from "./ui";
+import type { Data } from "@/lib/macro/risk";
 
 const CATS: [NewsCat | "all", string][] = [
   ["all", "Tout"],
@@ -40,6 +41,71 @@ const ago = (ts: number, now: number) => {
 const day = (ts: number) =>
   new Date(ts).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 
+
+const TAPE: [string, string, string, number][] = [
+  ["DFEDTARU", "FED FUNDS HAUT", "%", 2],
+  ["DGS2", "UST 2A", "%", 2],
+  ["DGS10", "UST 10A", "%", 2],
+  ["DGS30", "UST 30A", "%", 2],
+  ["DFII10", "TAUX RÉEL 10A", "%", 2],
+  ["T10YIE", "INFL. ANTICIPÉE 10A", "%", 2],
+  ["VIXCLS", "VIX", "", 2],
+  ["SP500", "S&P 500", "", 0],
+  ["DTWEXBGS", "DOLLAR LARGE", "", 2],
+  ["BAMLH0A0HYM2", "SPREAD HY", "%", 2],
+];
+function Tape({ data, items }: { data?: Data; items: NewsItem[] }) {
+  const quotes = (data ? TAPE : []).flatMap(([id, label, unit, dec]) => {
+    const s = (data as Record<string, [string, number][] | undefined>)[id];
+    if (!s || s.length < 2) return [];
+    const [, v] = s[s.length - 1];
+    const [, p] = s[s.length - 2];
+    return [{ label, v, d: v - p, unit, dec }];
+  });
+  const heads = items.filter((i) => i.impact === 3).slice(0, 5);
+  if (!quotes.length && !heads.length) return null;
+  const cells = (
+    <>
+      {quotes.map((q) => (
+        <span key={q.label} className="font-data flex items-center gap-2 px-4 text-xs">
+          <span className="text-neutral-400">{q.label}</span>
+          <span className="font-bold text-white">
+            {q.v.toLocaleString("fr-FR", { minimumFractionDigits: q.dec, maximumFractionDigits: q.dec })}
+            {q.unit}
+          </span>
+          <span className={q.d > 0 ? "text-primary" : q.d < 0 ? "text-rose-400" : "text-neutral-400"}>
+            {q.d > 0 ? "▲" : q.d < 0 ? "▼" : "•"}{" "}
+            {Math.abs(q.d).toLocaleString("fr-FR", { minimumFractionDigits: q.dec, maximumFractionDigits: q.dec })}
+          </span>
+        </span>
+      ))}
+      {heads.map((h) => (
+        <span key={h.id} className="flex items-center gap-2 px-4 text-xs text-amber-300">
+          <span className="rounded bg-rose-500/80 px-1.5 py-0.5 text-[10px] font-extrabold text-white">URGENT</span>
+          {h.title}
+        </span>
+      ))}
+    </>
+  );
+  return (
+    <div
+      className="ticker-wrap overflow-hidden rounded-xl border border-white/10 bg-black/40 py-2"
+      aria-label="Bandeau des marchés et des titres forts"
+    >
+      <div className="ticker-track">
+        <div className="flex shrink-0 items-center divide-x divide-white/10">{cells}</div>
+        <div className="flex shrink-0 items-center divide-x divide-white/10" aria-hidden="true">
+          {cells}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const FR_HINT = /\b(le|la|les|des|du|une|un|et|est|pour|sur|dans|aux|après|avec|chez|taux|états-unis|chine)\b/i;
+const CMD_HELP =
+  "Codes : FED · INFLATION · EMPLOI · CHINE · GEO · MARCHES · TOUT · US · FORT · EN · FR · SQUAWK · ou tapez un mot à chercher";
+
 function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: string }) {
   return (
     <button
@@ -52,12 +118,97 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-export function NewsTab() {
+export function NewsTab({ data }: { data?: Data }) {
   const getNews = useServerFn(fetchNews);
   const [lang, setLang] = useState<"en" | "fr">("en");
   const [cat, setCat] = useState<NewsCat | "all">("all");
   const [region, setRegion] = useState<"all" | "us" | "chine">("all");
   const [strong, setStrong] = useState(false);
+  const [search, setSearch] = useState("");
+  const [cmd, setCmd] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  // Squawk : lecture vocale des titres qui tombent (voix du navigateur, aucun service externe)
+  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  const [squawk, setSquawk] = useState(false);
+  const [minImpact, setMinImpact] = useState<2 | 3>(3);
+  const [volume, setVolume] = useState(0.9);
+  const [speaking, setSpeaking] = useState<string | null>(null);
+  const sq = useRef({ on: false, min: 3, vol: 0.9 });
+  sq.current = { on: squawk, min: minImpact, vol: volume };
+  const queue = useRef<NewsItem[]>([]);
+  const busy = useRef(false);
+  const audioCtx = useRef<AudioContext | null>(null);
+
+  const beep = useCallback(() => {
+    try {
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      audioCtx.current ??= new Ctx();
+      const c = audioCtx.current;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.frequency.value = 880;
+      g.gain.value = 0.05 * sq.current.vol;
+      o.connect(g).connect(c.destination);
+      o.start();
+      o.stop(c.currentTime + 0.12);
+    } catch {
+      /* son indisponible : on lit quand même */
+    }
+  }, []);
+  const next = useCallback(() => {
+    if (!canSpeak || busy.current) return;
+    const it = queue.current.shift();
+    if (!it) {
+      setSpeaking(null);
+      return;
+    }
+    busy.current = true;
+    beep();
+    const label = CAT_LABEL[it.cat].toLowerCase();
+    const u = new SpeechSynthesisUtterance(`${label}. ${it.title}`);
+    u.lang = FR_HINT.test(it.title) && !/\b(the|of|and|as|to|in)\b/i.test(it.title) ? "fr-FR" : "en-US";
+    u.volume = sq.current.vol;
+    u.rate = 1.05;
+    const done = () => {
+      busy.current = false;
+      next();
+    };
+    u.onend = done;
+    u.onerror = done;
+    setSpeaking(it.title);
+    window.setTimeout(() => window.speechSynthesis.speak(u), 180);
+  }, [canSpeak, beep]);
+  const enqueue = useCallback(
+    (list: NewsItem[]) => {
+      if (!sq.current.on || !canSpeak) return;
+      const pick = list.filter((i) => i.impact >= sq.current.min).sort((a, b) => a.ts - b.ts);
+      queue.current.push(...pick);
+      if (queue.current.length > 5) queue.current.splice(0, queue.current.length - 5);
+      next();
+    },
+    [canSpeak, next],
+  );
+  const toggleSquawk = (on: boolean) => {
+    if (!canSpeak) return;
+    setSquawk(on);
+    sq.current.on = on;
+    queue.current = [];
+    busy.current = false;
+    window.speechSynthesis.cancel();
+    setSpeaking(null);
+    if (on) {
+      const u = new SpeechSynthesisUtterance("Squawk activé");
+      u.lang = "fr-FR";
+      u.volume = volume;
+      window.speechSynthesis.speak(u);
+    }
+  };
+  useEffect(
+    () => () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    },
+    [],
+  );
   const q = useQuery<NewsResult>({
     queryKey: ["news", lang],
     queryFn: () => getNews({ data: { lang } }) as Promise<NewsResult>,
@@ -76,9 +227,13 @@ export function NewsTab() {
   useEffect(() => {
     if (!q.data) return;
     const ids = new Set(q.data.items.map((i) => i.id));
-    if (known.current) setFresh(new Set([...ids].filter((i) => !known.current!.has(i))));
+    if (known.current) {
+      const prev = known.current;
+      setFresh(new Set([...ids].filter((i) => !prev.has(i))));
+      enqueue(q.data.items.filter((i) => !prev.has(i.id)));
+    }
     known.current = ids;
-  }, [q.data]);
+  }, [q.data, enqueue]);
 
   const items = useMemo(() => {
     const all = q.data?.items ?? [];
@@ -86,9 +241,56 @@ export function NewsTab() {
       (i: NewsItem) =>
         (cat === "all" || i.cat === cat) &&
         (region === "all" || i.region === region) &&
-        (!strong || i.impact === 3),
+        (!strong || i.impact === 3) &&
+        (!search || `${i.title} ${i.source}`.toLowerCase().includes(search.toLowerCase())),
     );
-  }, [q.data, cat, region, strong]);
+  }, [q.data, cat, region, strong, search]);
+
+  const run = (raw: string) => {
+    const c = raw.trim().toLowerCase();
+    if (!c) return;
+    const map: Record<string, () => void> = {
+      fed: () => setCat("fed"),
+      inflation: () => setCat("inflation"),
+      cpi: () => setCat("inflation"),
+      emploi: () => setCat("emploi"),
+      jobs: () => setCat("emploi"),
+      chine: () => setCat("chine"),
+      china: () => setCat("chine"),
+      geo: () => setCat("geo"),
+      marches: () => setCat("marches"),
+      marchés: () => setCat("marches"),
+      tout: () => {
+        setCat("all");
+        setRegion("all");
+        setStrong(false);
+        setSearch("");
+      },
+      all: () => {
+        setCat("all");
+        setRegion("all");
+        setStrong(false);
+        setSearch("");
+      },
+      us: () => setRegion("us"),
+      fort: () => setStrong(true),
+      high: () => setStrong(true),
+      en: () => setLang("en"),
+      fr: () => setLang("fr"),
+      squawk: () => toggleSquawk(!squawk),
+      "squawk on": () => toggleSquawk(true),
+      "squawk off": () => toggleSquawk(false),
+    };
+    if (c === "aide" || c === "help" || c === "?") setNote(CMD_HELP);
+    else if (map[c]) {
+      map[c]();
+      setNote(null);
+    } else {
+      setSearch(raw.trim());
+      setNote(null);
+    }
+    setCmd("");
+  };
 
   const okCount = q.data?.sources.filter((s) => s.ok).length ?? 0;
   const total = q.data?.sources.length ?? 0;
@@ -139,6 +341,94 @@ export function NewsTab() {
             {q.isFetching ? "Actualisation…" : "Actualiser"}
           </button>
         </div>
+      </section>
+
+      <Tape data={data} items={q.data?.items ?? []} />
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(cmd);
+        }}
+        className="flex items-center gap-2 rounded-xl border border-primary/40 bg-black/50 px-3 py-2"
+      >
+        <span className="font-data text-sm font-bold text-primary">&gt;</span>
+        <input
+          value={cmd}
+          onChange={(e) => setCmd(e.target.value)}
+          placeholder="Commande : FED, CHINE, FORT, SQUAWK, AIDE… ou un mot à chercher"
+          aria-label="Ligne de commande"
+          className="font-data min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-neutral-500"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        <button type="submit" className="rounded-lg bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+          Entrée
+        </button>
+      </form>
+      {note ? <p className="font-data text-xs text-neutral-400">{note}</p> : null}
+      {search ? (
+        <button
+          onClick={() => setSearch("")}
+          className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-bold text-primary"
+        >
+          Recherche : « {search} » ✕
+        </button>
+      ) : null}
+
+      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => toggleSquawk(!squawk)}
+            disabled={!canSpeak}
+            aria-pressed={squawk}
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-extrabold tracking-wide transition-colors ${squawk ? "bg-rose-500 text-white" : "bg-primary text-primary-foreground"} disabled:opacity-40`}
+          >
+            <span aria-hidden="true">{squawk ? "■" : "▶"}</span>
+            SQUAWK {squawk ? "ACTIF" : "COUPÉ"}
+          </button>
+          <span className="text-xs text-neutral-400">Lire à voix haute</span>
+          <Pill on={minImpact === 3} onClick={() => setMinImpact(3)}>Fort seulement</Pill>
+          <Pill on={minImpact === 2} onClick={() => setMinImpact(2)}>Moyen et fort</Pill>
+          <label className="flex items-center gap-2 text-xs text-neutral-400">
+            Volume
+            <input
+              type="range"
+              min={0.2}
+              max={1}
+              step={0.1}
+              value={volume}
+              onChange={(e) => setVolume(+e.target.value)}
+              className="accent-teal-400"
+            />
+          </label>
+        </div>
+        {squawk ? (
+          <div className="mt-3 flex items-center gap-3 rounded-lg border border-primary/30 bg-black/40 px-3 py-2 text-sm">
+            <span className="flex h-4 items-end gap-0.5" aria-hidden="true">
+              {[0, 1, 2, 3].map((n) => (
+                <span
+                  key={n}
+                  className="w-1 origin-bottom rounded-sm bg-primary"
+                  style={{
+                    height: 16,
+                    animation: speaking ? `eq ${0.6 + n * 0.15}s ease-in-out infinite` : undefined,
+                    transform: speaking ? undefined : "scaleY(0.3)",
+                  }}
+                />
+              ))}
+            </span>
+            <span className="truncate text-neutral-200">
+              {speaking ?? "En écoute : les nouveaux titres forts seront lus dès leur arrivée."}
+            </span>
+          </div>
+        ) : null}
+        <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">
+          {canSpeak
+            ? "La voix vient de votre navigateur (aucun service externe). Gardez cet onglet ouvert : le navigateur coupe le son d'un onglet fermé ou en veille. Seuls les nouveaux titres sont lus, pas ceux déjà affichés."
+            : "Votre navigateur ne sait pas lire à voix haute."}
+        </p>
       </section>
 
       <div className="flex flex-wrap items-center gap-2">
