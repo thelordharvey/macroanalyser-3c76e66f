@@ -115,6 +115,12 @@ function Dashboard() {
               </span>
             ) : null}
             <button
+              onClick={() => go("terminal")}
+              className="rounded-lg bg-primary px-3 py-1 text-xs font-extrabold tracking-wide text-primary-foreground"
+            >
+              ▶ SQUAWK · TERMINAL
+            </button>
+            <button
               onClick={() => {
                 void fred.refetch();
                 void cot.refetch();
@@ -141,9 +147,10 @@ function Dashboard() {
           </div>
         </nav>
 
-        {tab === "terminal" ? (
+        <div hidden={tab !== "terminal"}>
           <NewsTab data={model?.data} />
-        ) : model ? (
+        </div>
+        {tab === "terminal" ? null : model ? (
           <>
             {tab === "decision" && <DecisionTab m={model} go={go} />}
             {tab === "scenarios" && fred.data && (
