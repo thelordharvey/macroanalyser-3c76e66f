@@ -40,6 +40,8 @@ const REFRESH = 15 * 60 * 1000;
 function Dashboard() {
   const [tab, setTab] = useState<Tab>("decision");
   const [tv, setTv] = useState(false);
+  const [tvOn, setTvOn] = useState(false);
+  const [stopKey, setStopKey] = useState(0);
   useEffect(() => {
     const read = () => {
       const h = window.location.hash.slice(1);
@@ -122,6 +124,14 @@ function Dashboard() {
             >
               ▶ SQUAWK TV
             </button>
+            {tvOn ? (
+              <button
+                onClick={() => setStopKey((k) => k + 1)}
+                className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-extrabold tracking-wide text-white hover:bg-rose-500"
+              >
+                ■ ÉTEINDRE
+              </button>
+            ) : null}
             <button
               onClick={() => {
                 void fred.refetch();
@@ -192,7 +202,7 @@ function Dashboard() {
           Usage éducatif · pas un conseil financier · sources : FRED, CFTC, Réserve fédérale, Bloomberg, CNN, BBC, CNBC, GDELT
         </footer>
       </div>
-      <SquawkTV open={tv} onClose={() => setTv(false)} />
+      <SquawkTV open={tv} onClose={() => setTv(false)} stopKey={stopKey} onPlayingChange={setTvOn} />
     </main>
   );
 }

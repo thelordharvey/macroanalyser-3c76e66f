@@ -26,7 +26,17 @@ function videoId(input: string): string | null {
   return m ? m[1] : null;
 }
 
-export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SquawkTV({
+  open,
+  onClose,
+  stopKey = 0,
+  onPlayingChange,
+}: {
+  open: boolean;
+  onClose: () => void;
+  stopKey?: number;
+  onPlayingChange?: (playing: boolean) => void;
+}) {
   const [src, setSrc] = useState<string | null>(null); // embed URL (monté seulement après un clic : le son est alors autorisé)
   const [current, setCurrent] = useState<Ch | null>(null);
   const [custom, setCustom] = useState("");
@@ -77,6 +87,24 @@ export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void
     setSrc(`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`);
   };
 
+  // Éteindre : on retire l'iframe (le son s'arrête vraiment) et on masque le lecteur.
+  const stop = () => {
+    setSrc(null);
+    setCurrent(null);
+    setApList(null);
+    setApErr(null);
+    setBad(false);
+    onClose();
+  };
+  useEffect(() => {
+    onPlayingChange?.(!!src);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
+  useEffect(() => {
+    if (stopKey > 0) stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stopKey]);
+
   // À l'ouverture (clic de l'utilisateur), Bloomberg TV démarre tout de suite.
   useEffect(() => {
     if (open && !src) play(CHANNELS[0]);
@@ -96,6 +124,15 @@ export function SquawkTV({ open, onClose }: { open: boolean; onClose: () => void
         <button onClick={() => setMin(!min)} className="ml-auto text-xs text-neutral-300 hover:text-white" aria-label={min ? "Agrandir" : "Réduire"}>
           {min ? "▲" : "▼"}
         </button>
+        {src ? (
+          <button
+            onClick={stop}
+            className="rounded bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-rose-500"
+            aria-label="Éteindre le Squawk TV"
+          >
+            ■ ÉTEINDRE
+          </button>
+        ) : null}
         <button onClick={onClose} className="text-xs text-neutral-300 hover:text-white" aria-label="Masquer le lecteur (le son continue)">
           ✕
         </button>
