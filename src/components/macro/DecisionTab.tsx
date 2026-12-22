@@ -3,6 +3,8 @@ import {
   ASSET_LABEL,
   SCENARIOS,
   decide,
+  retailForAsset,
+  withRetail,
   dirWord,
   steps,
   type Asset,
@@ -13,6 +15,7 @@ import { Badge, Card, Gauge, Plain, RING, toneOfDir, type Tone } from "./ui";
 import { TradingView } from "./TradingView";
 import { show } from "./EstimatesTab";
 import type { Model } from "./model";
+import { useSentiment } from "./SentimentTab";
 
 const regimeTone = (r: string): Tone =>
   r === "Risk-On" ? "good" : r === "Risk-Off" ? "bad" : r === "Neutre" ? "warn" : "off";
@@ -69,7 +72,13 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
   const [asset, setAsset] = useState<Asset>("gold");
   const [view, setView] = usePriceView(asset, m.today);
   const { theme, structure } = steps(asset, m.today, m.data, m.risk, m.fed, m.gold, m.transmission);
-  const d = decide(theme.dir, structure.dir, view, m.events, m.calendarOk);
+  const sent = useSentiment();
+  const retail = retailForAsset(asset, sent.data?.rows ?? []);
+  const { decision: d, note: retailNote } = withRetail(
+    decide(theme.dir, structure.dir, view, m.events, m.calendarOk),
+    theme.dir,
+    retail,
+  );
   const next = m.events.filter((e) => e.major).slice(0, 4);
   const chart = CHART[asset]!;
   const tr = m.transmission;
@@ -274,6 +283,37 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
             )}
           </li>
         </ol>
+
+        <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold">Filtre : sentiment des particuliers (retail)</span>
+            <Badge tone={retail?.dir === null || !retail ? "off" : retail.extreme ? toneOfDir(retail.dir) : "warn"}>
+              {!retail || retail.dir === null
+                ? "Indisponible"
+                : retail.extreme
+                  ? `Contrarien ${dirWord(retail.dir).toLowerCase()}`
+                  : "Pas de signal"}
+            </Badge>
+          </div>
+          <p className="mt-1 text-xs text-neutral-400">
+            Règle de la formation : la foule est souvent du mauvais côté ; à 80 % ou plus d'un côté, on
+            cherche l'inverse. Ce filtre confirme ou freine, il ne déclenche jamais seul.
+          </p>
+          {retail ? (
+            <ul className="mt-2 space-y-1 text-xs text-neutral-300">
+              {retail.facts.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-xs text-neutral-300">
+              {asset === "stocks"
+                ? "Pas de sentiment retail Myfxbook pour la Bourse US."
+                : "Source Myfxbook indisponible pour le moment (voir l'onglet Sentiment)."}
+            </p>
+          )}
+          <p className="mt-2 text-xs font-bold">{retailNote}</p>
+        </div>
 
         <div className={`mt-4 rounded-xl border-2 p-4 ${RING[d.tone]}`} aria-live="polite">
           <div className="text-[11px] uppercase tracking-[0.25em] text-neutral-400">

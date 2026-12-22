@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { fetchSentiment } from "@/lib/macro.functions";
+import { retailPair } from "@/lib/macro/decision";
 import { Card, Plain } from "./ui";
 
 const LABEL: Record<string, string> = {
@@ -12,14 +13,18 @@ const LABEL: Record<string, string> = {
 const ORDER = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY"];
 const n = (v?: number) => (v === undefined ? "—" : v.toLocaleString("fr-FR"));
 
-export function SentimentTab() {
+export function useSentiment() {
   const get = useServerFn(fetchSentiment);
-  const q = useQuery({
+  return useQuery({
     queryKey: ["sentiment"],
     queryFn: () => get(),
     refetchInterval: 15 * 60 * 1000,
     staleTime: 5 * 60 * 1000,
   });
+}
+
+export function SentimentTab() {
+  const q = useSentiment();
   const d = q.data;
   const rows = [...(d?.rows ?? [])].sort((a, b) => ORDER.indexOf(a.symbol) - ORDER.indexOf(b.symbol));
   return (
@@ -28,7 +33,8 @@ export function SentimentTab() {
         <Plain>
           Part des positions ouvertes à l'achat (Long) et à la vente (Short) chez les traders particuliers suivis par
           Myfxbook. C'est une information de positionnement, pas un signal : beaucoup lisent un excès d'un côté comme un
-          indicateur contrarien, mais ce n'est jamais une règle.
+          indicateur contrarien (méthode de la formation : à partir de 80 % d'un côté, la foule est souvent
+          du mauvais côté), mais ce n'est jamais une règle ni un signal à suivre seul.
         </Plain>
         {q.isLoading ? (
           <p className="mt-4 text-sm">Lecture de Myfxbook en cours…</p>
@@ -47,6 +53,7 @@ export function SentimentTab() {
                   <div className="bg-emerald-500" style={{ width: `${r.long}%` }} />
                   <div className="bg-rose-500" style={{ width: `${r.short}%` }} />
                 </div>
+                <div className="mt-1 text-xs">Lecture contrarienne : {retailPair(r).text}.</div>
                 <div className="mt-1 text-[11px] opacity-70">
                   Long {n(r.longLots)} lots · {n(r.longPositions)} positions — Short {n(r.shortLots)} lots ·{" "}
                   {n(r.shortPositions)} positions

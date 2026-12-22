@@ -338,3 +338,83 @@ export const SCENARIOS: Record<Asset, [string, string, string][]> = {
     ["Fed plus dure / plus souple", "Hausse probable", "Baisse probable"],
   ],
 };
+
+/* ───────── Sentiment retail (module 4.4 de la formation) : signal contrarien ───────── */
+export const RETAIL_EXTREME = 80; // formation : 80 % d'un côté = trade surpeuplé
+export type RetailPair = { symbol: string; long: number; short: number };
+export type RetailRead = { dir: Dir | null; extreme: boolean; text: string };
+
+/** Lecture contrarienne d'une paire : dir = sens de l'actif (haussier/baissier) suggéré par la foule inversée. */
+export function retailPair(r: RetailPair): RetailRead {
+  const side = r.long >= RETAIL_EXTREME ? "long" : r.short >= RETAIL_EXTREME ? "short" : null;
+  if (side === "long")
+    return { dir: -1, extreme: true, text: `${r.long} % des particuliers sont acheteurs : trade surpeuplé, plutôt chercher la vente` };
+  if (side === "short")
+    return { dir: 1, extreme: true, text: `${r.short} % des particuliers sont vendeurs : vendeurs épuisés, plutôt chercher l'achat` };
+  if (Math.abs(r.long - r.short) < 20)
+    return { dir: 0, extreme: false, text: `Particuliers partagés (${r.long} % long / ${r.short} % short) : aucun signal, attendre d'autres confirmations` };
+  return { dir: 0, extreme: false, text: `Particuliers penchent ${r.long > r.short ? "acheteurs" : "vendeurs"} (${Math.max(r.long, r.short)} %) mais sans excès (seuil ${RETAIL_EXTREME} %) : pas de signal` };
+}
+
+/** Sentiment retail utile à la décision sur l'actif choisi (null = pas de lecture possible). */
+export function retailForAsset(asset: Asset, rows: RetailPair[]): { dir: Dir | null; extreme: boolean; facts: string[] } | null {
+  const get = (sym: string) => rows.find((x) => x.symbol === sym);
+  if (asset === "stocks") return null;
+  if (asset === "gold") {
+    const r = get("XAUUSD");
+    if (!r) return null;
+    const v = retailPair(r);
+    return { dir: v.dir, extreme: v.extreme, facts: [`XAUUSD : ${v.text}`] };
+  }
+  // Dollar : EURUSD / GBPUSD dans le sens inverse du dollar, USDJPY dans le même sens.
+  const parts = [
+    ["EURUSD", -1],
+    ["GBPUSD", -1],
+    ["USDJPY", 1],
+  ] as const;
+  let sum = 0;
+  let n = 0;
+  const facts: string[] = [];
+  for (const [sym, k] of parts) {
+    const r = get(sym);
+    if (!r) continue;
+    const v = retailPair(r);
+    n++;
+    sum += (v.dir ?? 0) * k;
+    facts.push(`${sym} : ${v.text}`);
+  }
+  if (!n) return null;
+  return { dir: sum > 0 ? 1 : sum < 0 ? -1 : 0, extreme: sum !== 0, facts };
+}
+
+/** Ajoute le sentiment retail à la conclusion T-S-C : il confirme ou freine, jamais ne déclenche seul. */
+export function withRetail(
+  d: Decision,
+  theme: Dir | null,
+  retail: ReturnType<typeof retailForAsset>,
+): { decision: Decision; note: string } {
+  if (!retail || retail.dir === null)
+    return { decision: d, note: "Sentiment retail indisponible : conclusion basée sur Thème, Structure et Catalyseur seulement." };
+  const open = d.tone === "good" || d.tone === "bad";
+  if (!open || theme === null || theme === 0) {
+    return {
+      decision: d,
+      note: retail.extreme
+        ? "Le sentiment retail est extrême, mais il ne suffit jamais seul : attendre l'accord Thème + Structure + Catalyseur."
+        : "Sentiment retail sans signal extrême : ne pas l'utiliser seul.",
+    };
+  }
+  if (!retail.extreme)
+    return { decision: d, note: "Sentiment retail sans signal extrême : ni confirmation ni blocage." };
+  if (retail.dir === theme)
+    return { decision: d, note: "Le sentiment retail (foule à contre-sens) confirme le scénario : conviction renforcée." };
+  return {
+    decision: {
+      tone: "warn",
+      title: "ATTENDRE : la foule est déjà du même côté",
+      why: `Thème et structure vont dans le sens ${theme > 0 ? "haussier" : "baissier"}, mais le retail est extrême du même côté : le trade est surpeuplé et la liquidité risque d'être chassée.`,
+      next: "Attendre un repli ou une purge, ou une nouvelle confirmation, avant d'agir.",
+    },
+    note: "Le sentiment retail contredit le scénario (trade surpeuplé).",
+  };
+}
