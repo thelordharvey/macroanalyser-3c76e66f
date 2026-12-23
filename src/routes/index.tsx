@@ -19,6 +19,7 @@ import { NewsTab } from "@/components/macro/NewsTab";
 import { SquawkTV } from "@/components/macro/SquawkTV";
 import { Badge, Card } from "@/components/macro/ui";
 import { SentimentTab } from "@/components/macro/SentimentTab";
+import { LiveDecision } from "@/components/macro/LiveDecision";
 
 export const Route = createFileRoute("/")({ component: Dashboard });
 
@@ -60,12 +61,14 @@ function Dashboard() {
   };
 
   const getFred = useServerFn(fetchFred);
+  // Plus fréquent le jour d'une publication majeure (FOMC, CPI, NFP, PCE) : 2 min au lieu de 15.
+  const [fast, setFast] = useState(false);
   const getCot = useServerFn(fetchCot);
   const fred = useQuery({
     queryKey: ["fred"],
     queryFn: () => getFred(),
-    refetchInterval: REFRESH,
-    staleTime: REFRESH / 3,
+    refetchInterval: fast ? 2 * 60 * 1000 : REFRESH,
+    staleTime: fast ? 60 * 1000 : REFRESH / 3,
   });
   const cot = useQuery({
     queryKey: ["cot"],
@@ -82,6 +85,9 @@ function Dashboard() {
         : null,
     [fred.data, cot.data, today],
   );
+  useEffect(() => {
+    setFast(!!model?.events.some((e) => e.major && e.days === 0));
+  }, [model]);
   const failed = fred.data ? Object.keys(fred.data.errors).length : 0;
 
   return (
@@ -145,6 +151,8 @@ function Dashboard() {
             </button>
           </div>
         </header>
+
+        {model ? <LiveDecision m={model} fetchedAt={fred.data?.fetchedAt ?? undefined} /> : null}
 
         <nav className="sticky top-0 z-10 -mx-4 mb-5 overflow-x-auto border-b border-white/10 bg-background px-4 py-2 sm:-mx-6 sm:px-6">
           <div className="flex gap-1">

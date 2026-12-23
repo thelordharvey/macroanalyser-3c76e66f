@@ -41,7 +41,7 @@ const CHART: Record<Asset, { symbol: string; title: string } | null> = {
 };
 
 /** Lecture du graphique saisie par l'utilisateur : conservée dans ce navigateur, valable le jour même. */
-function usePriceView(asset: Asset, today: string) {
+export function usePriceView(asset: Asset, today: string) {
   const [view, setView] = useState<PriceView>(null);
   const key = `macro:prix:${asset}`;
   useEffect(() => {
