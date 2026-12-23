@@ -63,7 +63,7 @@ async function viaApi(email: string, password: string): Promise<SentimentRow[]> 
   const rows: SentimentRow[] = [];
   for (const s of j.symbols) {
     const symbol = String(s.name ?? "").toUpperCase();
-    if (!(SENTIMENT_SYMBOLS as readonly string[]).includes(symbol)) continue;
+    if (!symbol) continue;
     const long = num(s.longPercentage);
     const short = num(s.shortPercentage);
     if (long === undefined || short === undefined) continue;
@@ -86,24 +86,33 @@ async function viaPage(): Promise<SentimentRow[]> {
   const html = await r.text();
   const text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ");
   const rows: SentimentRow[] = [];
-  for (const sym of SENTIMENT_SYMBOLS) {
-    // Bloc du symbole : lignes « Short / Long » avec pourcentage, lots et positions.
-    const i = text.search(new RegExp(`>\\s*${sym}\\s*<`));
-    if (i < 0) continue;
-    const seg = text.slice(i, i + 2500).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  // Chaque symbole (ex. EURUSD) ouvre un bloc qui va jusqu'au symbole suivant.
+  const starts = [...text.matchAll(/>\s*([A-Z]{3,7}|[A-Z0-9.]{3,12})\s*</g)]
+    .filter((m) => /^(?=.*[A-Z])[A-Z0-9.]{3,12}$/.test(m[1]))
+    .map((m) => ({ sym: m[1], i: m.index ?? 0 }));
+  const seen = new Set<string>();
+  for (let k = 0; k < starts.length; k++) {
+    const { sym, i } = starts[k];
+    if (seen.has(sym)) continue;
+    const seg = text
+      .slice(i, Math.min(i + 2500, starts[k + 1]?.i ?? i + 2500))
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ");
     const pick = (side: "Short" | "Long") =>
       seg.match(new RegExp(`${side}\\s+(\\d{1,3})\\s*%\\s+([\\d,.]+)\\s*lots\\s+([\\d,]+)`, "i"));
-    const s = pick("Short");
-    const l = pick("Long");
-    if (!s || !l) continue;
+    const sh = pick("Short");
+    const lg = pick("Long");
+    if (!sh || !lg) continue;
+    seen.add(sym);
     rows.push({
       symbol: sym,
-      short: Number(s[1]),
-      long: Number(l[1]),
-      shortLots: num(s[2]),
-      longLots: num(l[2]),
-      shortPositions: num(s[3]),
-      longPositions: num(l[3]),
+      short: Number(sh[1]),
+      long: Number(lg[1]),
+      shortLots: num(sh[2]),
+      longLots: num(lg[2]),
+      shortPositions: num(sh[3]),
+      longPositions: num(lg[3]),
     });
   }
   return rows;
