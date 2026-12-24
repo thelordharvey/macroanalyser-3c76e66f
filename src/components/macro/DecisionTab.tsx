@@ -16,6 +16,8 @@ import { TradingView } from "./TradingView";
 import { show } from "./EstimatesTab";
 import type { Model } from "./model";
 import { useSentiment } from "./SentimentTab";
+import { useRevisions } from "./RevisionsTab";
+import { revisionScore, withRevisions } from "@/lib/macro/revisions";
 
 const regimeTone = (r: string): Tone =>
   r === "Risk-On" ? "good" : r === "Risk-Off" ? "bad" : r === "Neutre" ? "warn" : "off";
@@ -74,11 +76,15 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
   const { theme, structure } = steps(asset, m.today, m.data, m.risk, m.fed, m.gold, m.transmission);
   const sent = useSentiment();
   const retail = retailForAsset(asset, sent.data?.rows ?? []);
-  const { decision: d, note: retailNote } = withRetail(
+  const rev = useRevisions();
+  const revS = rev.data?.series.some((x) => x.rows.length) ? revisionScore(rev.data.series) : null;
+  const afterRetail = withRetail(
     decide(theme.dir, structure.dir, view, m.events, m.calendarOk),
     theme.dir,
     retail,
   );
+  const { decision: d, note: revNote } = withRevisions(afterRetail.decision, theme.dir, asset, revS);
+  const retailNote = afterRetail.note;
   const next = m.events.filter((e) => e.major).slice(0, 4);
   const chart = CHART[asset]!;
   const tr = m.transmission;
@@ -313,6 +319,12 @@ export function DecisionTab({ m, go }: { m: Model; go: (tab: string) => void }) 
             </p>
           )}
           <p className="mt-2 text-xs font-bold">{retailNote}</p>
+          {revNote ? (
+            <p className="mt-2 border-t border-white/10 pt-2 text-xs">
+              <span className="font-bold">Révisions des chiffres précédents : </span>
+              {revNote}
+            </p>
+          ) : null}
         </div>
 
         <div className={`mt-4 rounded-xl border-2 p-4 ${RING[d.tone]}`} aria-live="polite">

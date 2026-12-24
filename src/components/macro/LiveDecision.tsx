@@ -16,6 +16,8 @@ import { frDate } from "@/lib/macro/series";
 import { Badge, RING, type Tone } from "./ui";
 import { usePriceView } from "./DecisionTab";
 import { useSentiment } from "./SentimentTab";
+import { useRevisions } from "./RevisionsTab";
+import { revisionScore, withRevisions, type RevSeries } from "@/lib/macro/revisions";
 import type { Model } from "./model";
 
 const ASSETS: Asset[] = ["gold", "dollar", "stocks"];
@@ -48,20 +50,28 @@ function Row({
   m,
   sent,
   news,
+  rev,
   onChange,
 }: {
   asset: Asset;
   m: Model;
   sent: { rows: { symbol: string; long: number; short: number }[] } | undefined;
   news: NewsItem[];
+  rev: RevSeries[] | undefined;
   onChange: (c: Change) => void;
 }) {
   const [view] = usePriceView(asset, m.today);
   const { theme, structure } = steps(asset, m.today, m.data, m.risk, m.fed, m.gold, m.transmission);
-  let { decision: d } = withRetail(
+  const withR = withRetail(
     decide(theme.dir, structure.dir, view, m.events, m.calendarOk),
     theme.dir,
     retailForAsset(asset, sent?.rows ?? []),
+  );
+  let { decision: d } = withRevisions(
+    withR.decision,
+    theme.dir,
+    asset,
+    rev?.some((x) => x.rows.length) ? revisionScore(rev) : null,
   );
   const hot = news.filter((n) => CAT_FOR[asset].includes(n.cat));
   if ((d.tone === "good" || d.tone === "bad") && hot.length) {
@@ -118,6 +128,7 @@ export function LiveDecision({ m, fetchedAt }: { m: Model; fetchedAt?: string })
   }, []);
   const sent = useSentiment();
   const cat = useCatalysts(now);
+  const rev = useRevisions();
   const [log, setLog] = useState<Change[]>([]);
   useEffect(() => {
     try {
@@ -152,7 +163,7 @@ export function LiveDecision({ m, fetchedAt }: { m: Model; fetchedAt?: string })
       </div>
       <ul className="mt-3 grid gap-3 md:grid-cols-3">
         {ASSETS.map((a) => (
-          <Row key={a} asset={a} m={m} sent={sent.data} news={cat.recent} onChange={push} />
+          <Row key={a} asset={a} m={m} sent={sent.data} news={cat.recent} rev={rev.data?.series} onChange={push} />
         ))}
       </ul>
       {nextMajor ? (

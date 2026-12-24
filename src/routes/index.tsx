@@ -19,6 +19,7 @@ import { NewsTab } from "@/components/macro/NewsTab";
 import { SquawkTV } from "@/components/macro/SquawkTV";
 import { Badge, Card } from "@/components/macro/ui";
 import { SentimentTab } from "@/components/macro/SentimentTab";
+import { RevisionsTab } from "@/components/macro/RevisionsTab";
 import { LiveDecision } from "@/components/macro/LiveDecision";
 
 export const Route = createFileRoute("/")({ component: Dashboard });
@@ -34,6 +35,7 @@ const TABS = [
   ["immobilier", "Immobilier"],
   ["marches", "Risk-On / Off"],
   ["or", "Or"],
+  ["revisions", "Révisions"],
   ["sentiment", "Sentiment"],
   ["verifier", "Vérifier"],
 ] as const;
@@ -173,7 +175,8 @@ function Dashboard() {
           <NewsTab data={model?.data} onSquawk={() => setTv(true)} />
         </div>
         {tab === "sentiment" && <SentimentTab />}
-        {tab === "terminal" || tab === "sentiment" ? null : model ? (
+        {tab === "revisions" && <RevisionsTab />}
+        {tab === "terminal" || tab === "sentiment" || tab === "revisions" ? null : model ? (
           <>
             {tab === "decision" && <DecisionTab m={model} go={go} />}
             {tab === "scenarios" && fred.data && (
